@@ -1,0 +1,30 @@
+# 本地问题台账与索引（技能包脚本生成，不进仓库）
+.tl-devkit/
+
+# 构建产物
+build/
+install/
+log/
+CMakeFiles/
+CMakeCache.txt
+cmake_install.cmake
+
+# Python
+# 注意：不要写 *.py[cod]，它会把交付物 _tl_host.cp310-win_amd64.pyd 一并忽略
+__pycache__/
+*.pyc
+*.pyo
+.venv/
+venv/
+
+# 编辑器/系统
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+
+# 打包中间物
+*.tar.gz.tmp
+
+# SDK 原始发行包（内容已收录到 01-上位机/，不重复入库）
+tl_sdk-V*/
