@@ -1,0 +1,17 @@
+{
+  "version_dir": "v3.2.0（当前）",
+  "headers": {
+    "files": 16,
+    "tl_api": 264
+  },
+  "pyi": {
+    "def": 263,
+    "tuple": 55
+  },
+  "docs": {
+    "file": "天链机械臂SDK使用说明文档_PY版.md",
+    "sec4": 174,
+    "sec5": 25,
+    "methods": 191
+  }
+}
