@@ -1,17 +1,35 @@
 name: selfcheck
 
-# 只跑文本类检查：不需要控制器、不需要 ROS。
-# 覆盖：技能包清单/零安装位、版本核对（SDK+ROS2）、文档一致性、坏链、金标准问答。
+# 四条流水线：
+#   text-checks   文本类：清单/零安装位、版本核对（SDK+ROS2）、文档一致性、坏链、金标准问答
+#   build-linux   Linux 原生：三级自检 + 编译全部 C++ 示例 + RPATH 校验
+#   build-windows Windows(MSVC)：三级自检（顺带验证 ps1 / codepage）+ 编译全部示例
+#   build-arm64   ARM64 交叉编译：只验证能编译，运行需真机
+#
+# 不覆盖（必须人工）：控制器上电/运动、ROS2 实车联调、Agent 平台上的技能发现。
 
 on:
   push:
   pull_request:
+  workflow_dispatch:
+
+# 同一分支新提交会取消上一次运行，省 runner 额度
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  EXAMPLES_DIR: 01-上位机/v3.2.0（当前）/04-示例/cpp
+  SKILL_DIR: 03-SKILL技能包/tl-robot-dev
 
 jobs:
   text-checks:
     runs-on: ubuntu-22.04
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
 
       - uses: actions/setup-python@v5
         with:
@@ -19,11 +37,117 @@ jobs:
 
       - name: 脚本语法
         run: |
-          python -m py_compile 03-SKILL技能包/tl-robot-dev/scripts/*.py
+          python -m py_compile "$SKILL_DIR"/scripts/*.py
           python -m py_compile 03-SKILL技能包/_维护/*.py
 
       - name: 一键自检
-        run: bash "03-SKILL技能包/tl-robot-dev/scripts/selfcheck.sh"
+        run: bash "$SKILL_DIR/scripts/selfcheck.sh"
 
       - name: 金标准问答（详细）
         run: python "03-SKILL技能包/_维护/run_evals.py" --verbose
+
+  build-linux:
+    runs-on: ubuntu-22.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.10"
+
+      # 三级自检：L1 目录/版本 → L2 编译最小示例 → L3 加载绑定并尝试连接 127.0.0.1
+      - name: 三级自检
+        run: bash "$SKILL_DIR/scripts/check_build_linux.sh"
+
+      - name: 配置（linux-native）
+        working-directory: ${{ env.EXAMPLES_DIR }}
+        run: cmake --preset linux-native
+
+      - name: 编译全部示例
+        working-directory: ${{ env.EXAMPLES_DIR }}
+        run: cmake --build --preset linux-native -j 4
+
+      - name: 产物与链接校验
+        working-directory: ${{ env.EXAMPLES_DIR }}
+        run: |
+          set -e
+          n=$(find build/linux-native -maxdepth 1 -type f -executable | wc -l)
+          echo "可执行文件数: $n"
+          # 基线 34；ubuntu runner 无 libsdl2-dev 时 ex_teleop_f710_servoj 会被跳过
+          test "$n" -ge 34
+          ldd build/linux-native/ex_connect | grep -q libtl_host
+          echo "libtl_host 链接 OK"
+
+  build-windows:
+    runs-on: windows-2022
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.10"
+          architecture: "x64"
+
+      # 验证 ps1 真能跑：Python 探测、绑定导入、中文路径、codepage
+      - name: 三级自检（PowerShell）
+        shell: powershell
+        run: |
+          $ErrorActionPreference = "Stop"
+          $ps1 = Join-Path $env:SKILL_DIR "scripts\check_build_windows.ps1"
+          & $ps1
+          if ($LASTEXITCODE -ne 0) { throw "三级自检失败，退出码 $LASTEXITCODE" }
+
+      - name: 配置（windows-x86）
+        working-directory: ${{ env.EXAMPLES_DIR }}
+        run: cmake --preset windows-x86
+
+      - name: 编译全部示例
+        working-directory: ${{ env.EXAMPLES_DIR }}
+        run: cmake --build --preset windows-x86 -j 4
+
+      - name: 产物校验
+        shell: bash
+        working-directory: ${{ env.EXAMPLES_DIR }}
+        run: |
+          set -e
+          n=$(find build/windows-x86 -maxdepth 2 -type f -name '*.exe' | wc -l)
+          echo "exe 数: $n"
+          # 基线 34；VS 生成器产物落在 build/windows-x86/Release/ 下
+          test "$n" -ge 34
+
+  build-arm64:
+    runs-on: ubuntu-22.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+
+      - name: 安装交叉工具链
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y gcc-aarch64-linux-gnu g++-aarch64-linux-gnu
+
+      - name: 配置（linux-arm64）
+        working-directory: ${{ env.EXAMPLES_DIR }}
+        run: cmake --preset linux-arm64
+
+      - name: 交叉编译全部示例
+        working-directory: ${{ env.EXAMPLES_DIR }}
+        run: cmake --build --preset linux-arm64 -j 4
+
+      - name: 架构校验
+        working-directory: ${{ env.EXAMPLES_DIR }}
+        run: |
+          set -e
+          n=$(find build/linux-arm64 -maxdepth 1 -type f -executable | wc -l)
+          echo "aarch64 可执行文件数: $n"
+          test "$n" -ge 34
+          file build/linux-arm64/ex_connect
+          file build/linux-arm64/ex_connect | grep -q 'aarch64'

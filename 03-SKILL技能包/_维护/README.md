@@ -61,3 +61,15 @@ python3 run_evals.py --verbose  # 逐条 PASS
 - 以及版本核对、文档一致性、坏链、索引过期检查
 
 CI 里也是跑这个脚本（见 `.github/workflows/selfcheck.yml`）。
+
+## CI 流水线（4 条）
+
+| job | runner | 做什么 | 失败含义 |
+| --- | --- | --- | --- |
+| `text-checks` | ubuntu-22.04 | 脚本语法 + `selfcheck.sh` + 金标准问答 | 文本/版本/清单/坏链不一致 |
+| `build-linux` | ubuntu-22.04 | 三级自检 → 全量编译示例 → 产物 ≥34 + `ldd` 校验 | 示例代码或链接/RPATH 坏了 |
+| `build-windows` | windows-2022 | 三级自检（跑 ps1）→ MSVC 全量编译 → `.exe` ≥34 | ps1/codepage/中文路径或 MSVC 编译问题 |
+| `build-arm64` | ubuntu-22.04 | 装交叉工具链 → `linux-arm64` preset 全量交叉编译 → `file` 校验 aarch64 | 交叉编译（工具链/架构相关代码）问题 |
+
+不覆盖：控制器上电与运动、ROS2 实车联调、Agent 平台上的技能发现（这三类必须人工）。
+可手动触发：仓库 Actions 页面选 `selfcheck` → `Run workflow`。
