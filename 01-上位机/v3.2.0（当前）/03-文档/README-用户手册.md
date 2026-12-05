@@ -31,8 +31,8 @@
 
 ## 示例程序
 
-- C++ 示例 → [`examples/cpp/README.md`](examples/cpp/README.md)
-- Python 示例 → [`examples/py/README.md`](examples/py/README.md)
+- C++ 示例 → [`../04-示例/cpp/README.md`](../04-示例/cpp/README.md)
+- Python 示例 → [`../04-示例/py/README.md`](../04-示例/py/README.md)
 
 所有示例覆盖连接控制、运动控制、队列运动、servoJ 实时跟踪、周期同步伺服（CSV/CST）、扩展伺服运动、IO、Modbus、作业管理、坐标变换、错误处理、力传感器、手柄遥操作、轨迹记录回放、拖动轨迹文件管理、状态回调、夹爪控制、恒力控制等功能。
 
