@@ -18,7 +18,7 @@
 | 报错码 -1..-6 什么意思 | `SKILL.md` 返回码速查；枚举定义在 `include/tl_types.h` |
 | 控制器报错/日志 | `log_download_by_quantity`（手册 4.3.1）+ `set_receive_error_or_warnning_message_callback`（4.5.14） |
 | Modbus 怎么接夹爪 | 手册 4.17 + `ex_inspire_claw` / `ex_omnipicker_claw` |
-| ROS2 话题/服务/Action | `02-ROS2/V3.2.0（当前）/src/tl_ros2_interface/` + `src/tl_driver/README.md`；不猜接口名 |
+| ROS2 话题/服务/Action | 先看 `references/ros2-basics.md`；接口以 `02-ROS2/V3.2.0（当前）/src/tl_ros2_interface/` 为准，不猜服务名 |
 | 工艺/选型/操作/保修 | 非二开 → 官网技术支持 0816-2120022 |
 
 ## 定位不顺利时的三条纪律

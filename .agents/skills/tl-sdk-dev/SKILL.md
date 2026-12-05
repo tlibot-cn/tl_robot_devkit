@@ -1,7 +1,7 @@
 ---
 name: tl-sdk-dev
 description: "做天链（TL）TCB 系列协作机械臂上位机二次开发与联调排障时用：先用版本分诊确认 SDK/控制器代际，再按流程定位资料、生成代码、三级验证；连不上/上电失败/servo 无响应走排障入口。"
-version: 0.1.5
+version: 0.1.6
 author: tlibot
 platforms: [linux, windows]
 tags: [tianlian, tl, tcb, robot, sdk, 二次开发, python, cpp, devkit, agent, skill]
@@ -12,7 +12,7 @@ tags: [tianlian, tl, tcb, robot, sdk, 二次开发, python, cpp, devkit, agent, 
 > - 面向 TCB 系列协作机械臂的**上位机 SDK**（C++ / Python）二次开发。
 > - 对应：**SDK V3.2.0**（2026-11-23）· 控制器 **24.10.0-20261112150423** · Python 3.10
 > - 本技能自带 `references/`（资料地图 · 版本分诊 · 问题索引 · 避坑清单 · 验证 SOP · 单位与约定 · 问题台账）与 `scripts/`（自检 · 探针 · 文档一致性 · 索引生成 · 版本核对 · 台账），**可整目录拷贝**到任何支持 Agent Skills 的平台。
-> - **v0.1 覆盖范围：流程只覆盖上位机 SDK 通道。** ROS2 V3.2.0 源码已收录（可查证接口与示例），但尚无成体系的 ROS2 流程；Web 示教器插件、伺服透传专题未纳入。
+> - **v0.1 覆盖范围：流程以上位机 SDK 为主。** ROS2 提供**基础事实页**（启动/接口/单位/已知问题/Windows 建议），但尚无成体系排障流程；Web 示教器插件、伺服透传专题未纳入。
 
 ## 本技能做什么 / 不做什么
 
@@ -91,7 +91,7 @@ print(tl.get_library_version())
 |---|---|
 | 接口名、签名、返回值、编译链接、库文件、头文件、上电/运动/IO/Modbus/作业、Python 调用、坐标变换、本地运动学 | **本技能第 1~9 步（上位机 SDK）** |
 | `servoJ` / CSV / CST / `servo_movej` / `servo_movel` / 恒力 | **仍是上位机 SDK**，但只走第 7000 端口章节（手册 5.x），并先看《硬约束速查》#2/#3 |
-| ROS2 话题/服务/Action、MoveIt2、Gazebo、`tl_driver` | **源码已收录**（`02-ROS2/V3.2.0（当前）/`）但**流程未覆盖** —— 可查源码与 README，不要套用 SDK 流程 |
+| ROS2 话题/服务/Action、MoveIt2、Gazebo、`tl_driver` | **先读 `references/ros2-basics.md`**（启动/接口/单位/已知问题）；可查源码，但**不要套用 SDK 流程** |
 | Web 示教器插件、`plugin-sdk`、页面里调接口 | **v0.1 不覆盖**（本 devkit 无此交付物） |
 | 工艺参数、选型、示教器操作、通讯配置、保修 | 非二开 → 第 3 步 |
 
@@ -211,7 +211,7 @@ import tl_interface as tl
   5. 交付说明是否逐条标注「已实测 / 部分验证 / 推断 / 未验证」
 
 **排查顺序**：先怀疑"返回值形态假设"与"接口时序假设"，再怀疑业务逻辑。
-
+- **ROS2 验证**：先读 `references/ros2-basics.md`；`ros2 launch tl_driver` **会自动上电**，不能当“只读档”用。
 脚本：`scripts/check_build_linux.sh` · `scripts/check_build_windows.ps1` · `scripts/probe_api.py`
 一键自检：`bash scripts/selfcheck.sh`（清单 / 版本 / 一致性 / 坏链 / 索引过期 / 金标准问答）
 完整 SOP：`references/verify-playbook.md`
@@ -251,6 +251,7 @@ python scripts/log_issue.py --type doc-and-reality \
 | 不知道去哪查 / 查不到 | `references/knowledge-routing.md` |
 | 写代码前（尤其交付前） | `references/verify-playbook.md` |
 | 不确定单位、坐标系、向量长度、返回形态 | `references/conventions-units.md` |
+| 涉及 ROS2（启动方式 / 接口 / 单位 / Windows） | `references/ros2-basics.md` |
 | 想记一条问题 | `references/feedback.md` |
 
 ## 硬约束速查（红线级事实 · 核对日期 2026-12-04）
@@ -278,6 +279,8 @@ python scripts/log_issue.py --type doc-and-reality \
 | 19 | **ROS2 机型覆盖**：发行版 **14 款**；24 款为开发线，待下个版本发布。`arm_type` 小写无短横（如 `tcb605lv`） | `00-总览/机型总表.md` |
 | 20 | **ROS2 的 SDK 入口在 `tl_driver` 内部**（6001/7000）；用户侧只通过话题 / 服务 / Action 交互。**禁止臆造服务名**：先 grep `src/tl_ros2_interface/` | `02-ROS2/V3.2.0（当前）/src/tl_ros2_interface/` |
 | 21 | **ROS2 与 SDK 同名不同仓**：ROS2 V3.2.0 ≠ 上位机 SDK V3.2.0；升级须两边成对，并与控制器版本对齐 | `00-总览/版本对照表.md` |
+| 22 | **ROS2 启动驱动即自动上电**：`tl_driver` 启动流程含 `clear_error → power_off → power_on → 等 2s`，无“只连不上电”参数。无现场许可不要 launch | `02-ROS2/V3.2.0（当前）/src/node/driver_node.cpp` |
+| 23 | **`tl_bringup` 不能传 IP**：各机型 bringup 只传 `arm_type`；换 IP 用 `tl_driver.launch.py arm_ip:=...` | `02-ROS2/V3.2.0（当前）/src/tl_bringup/launch/` |
 
 ## 安全红线
 
@@ -299,6 +302,7 @@ python scripts/log_issue.py --type doc-and-reality \
 ## 参考文件
 
 - `references/version-triage.md` —— 版本/代际判别与兼容矩阵（开工第一站）
+- `references/ros2-basics.md` —— ROS2 基础事实：启动、接口查法、单位、已知问题、Windows 建议
 - `references/doc-map.md` —— 资料地图：每类资料在本仓库的位置与权威顺序
 - `references/knowledge-routing.md` —— 问题 → 去哪查
 - `references/pitfalls.md` —— A 动作清单 + B 坑位速查（每条带出处）

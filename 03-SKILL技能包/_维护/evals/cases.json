@@ -178,6 +178,30 @@
         "先命令行只读档，再动作档，不得跳档",
         "动作前核对 DH/限位，现场无人、急停在手"
       ]
+    },
+    {
+      "id": "ros2-launch",
+      "question": "ROS2 怎么启动？想换控制器 IP 怎么办？",
+      "auto": [
+        { "file": "03-SKILL技能包/tl-sdk-dev/references/ros2-basics.md", "contains": "arm_ip" },
+        { "file": "03-SKILL技能包/tl-sdk-dev/references/ros2-basics.md", "contains": "tl_tcb710_bringup.launch.py" }
+      ],
+      "manual_points": [
+        "driver launch：arm_type + arm_ip",
+        "bringup 不能传 IP，只能改配置文件或改用 driver launch"
+      ]
+    },
+    {
+      "id": "ros2-poweron",
+      "question": "起 tl_driver 会不会直接上电？能只连不上电吗？",
+      "auto": [
+        { "file": "03-SKILL技能包/tl-sdk-dev/references/ros2-basics.md", "contains": "自动上电" },
+        { "file": "03-SKILL技能包/tl-sdk-dev/SKILL.md", "contains": "自动上电" }
+      ],
+      "manual_points": [
+        "会：启动流程含 power_off → power_on → 等 2s",
+        "源码中未发现关闭开关；无现场许可不要 launch"
+      ]
     }
   ]
 }
