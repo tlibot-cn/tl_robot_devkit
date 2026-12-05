@@ -1,4 +1,4 @@
-# 天链（TL）技能包 · 单文件版（v0.1.8）
+# 天链（TL）技能包 · 单文件版（v0.1.9）
 
 > 由 `_维护/gen_manifest.py` 自动生成，勿手改。
 > 规范版本在 `tl-robot-dev/`；本文件仅用于「一次读完」。
@@ -39,7 +39,7 @@
 ---
 name: tl-robot-dev
 description: "做天链（TL）TCB 系列协作机械臂二次开发与联调排障时用（上位机 SDK 为主，含 ROS2 基础事实）：先版本分诊确认代际，再定位资料、生成代码、三级验证；连不上/上电失败/servo 无响应走排障入口。"
-version: 0.1.8
+version: 0.1.9
 author: tlibot
 platforms: [linux, windows]
 tags: [tianlian, tl, tcb, robot, sdk, 二次开发, python, cpp, devkit, agent, skill]
@@ -1005,6 +1005,7 @@ python scripts/log_issue.py \
 | 22 | 关节角当成弧度传 | 关节 = **度**；笛卡尔位移 = mm、姿态 = **rad** | PY 手册 4.4.1 |
 | 23 | 回调线程里做耗时操作 | 回调在独立线程触发，只做入队/置标志 | PY 手册 4.4.13、4.5.14 |
 | 24 | 用“裸 TCP 能连”或“`connect_robot` 返回值 ≥0”判控制器可用 | 裸 TCP 不作结论；`connect_robot` **≥0 只表示拿到句柄**（异步），须再查 `get_connection_status` 或做一次真实只读调用 | V3.2.0 Windows 实测（2026-12-05） |
+| 25 | **Windows 上 `set_connect_timeout_seconds` + 连接失败会原生崩溃**（`0xC0000005`，退出码 `-1073741819`）；Linux 正常返回 `-1` | Windows 的连接失败分支不要先设超时；直接用 `connect_robot` 判 `-1`，或把探测放到独立进程；Linux 不受影响 | Windows 实测（2026-12-05）+ Ubuntu 实测（2026-12-05） |
 
 ### 真机实测记录
 
@@ -2712,7 +2713,7 @@ if __name__ == "__main__":
 #   2. 版本核对（01-上位机 / 02-ROS2 / 版本对照表）
 #   3. 头文件 ↔ pyi ↔ 手册 计数与基线一致
 #   4. Markdown 相对链接无坏链
-#   5. 文档索引是否过期（有索引时）
+#   5. 文档索引是否过期（有索引时；过期只告警，不计失败）
 #   6. 金标准问答（若 _维护/run_evals.py 存在）
 #   7. 索引重建（默认跳过，--with-index 开启）
 #
@@ -2734,30 +2735,45 @@ while [ $# -gt 0 ]; do
 done
 
 if [ -z "$ROOT" ]; then
-  d="$(cd "$(dirname "$0")" && pwd)"
-  while [ "$d" != "/" ] && [ ! -d "$d/01-上位机" ]; do d="$(dirname "$d")"; done
-  if [ -d "$d/01-上位机" ]; then ROOT="$d"; else ROOT="$(cd "$(dirname "$0")/../../.." && pwd)"; fi
+  probe_dir="$(cd "$(dirname "$0")" && pwd)"
+  while [ "$probe_dir" != "/" ] && [ ! -d "$probe_dir/01-上位机" ]; do
+    probe_dir="$(dirname "$probe_dir")"
+  done
+  if [ -d "$probe_dir/01-上位机" ]; then
+    ROOT="$probe_dir"
+  else
+    ROOT="$(cd "$(dirname "$0")/../../.." && pwd)"
+  fi
 fi
 ROOT="$(cd "$ROOT" && pwd)"
 
-PYBIN=""
-# 优先 3.10（与 SDK 绑定一致），没有时退而使用任意可运行的 python3。
-# selfcheck 只做文本类检查（清单/版本/一致性/坏链/索引），不需要 3.10；
-# 真正需要 3.10 的是 probe_api.py 与 check_build_*.sh 的绑定导入那一段。
-for c in "py -3.10" python3.10 python3 python; do
-  if command -v "${c%% *}" >/dev/null 2>&1; then
-    if $c -c 'import sys; sys.exit(0 if sys.version_info >= (3, 8) else 1)' >/dev/null 2>&1; then
-      PYBIN="$c"; break
-    fi
+# ---- 找 Python 3.10：优先 python3.10，其次任意 python3，最后 Windows py 启动器 ----
+PY_BIN=""
+PY_ARGS=""
+for cand in python3.10 python3 python; do
+  if command -v "$cand" >/dev/null 2>&1; then
+    cand_ver="$("$cand" -c 'import sys;print("%d.%d"%sys.version_info[:2])' 2>/dev/null)"
+    if [ "$cand_ver" = "3.10" ]; then PY_BIN="$cand"; break; fi
+    [ -z "$PY_BIN" ] && PY_BIN="$cand"
   fi
 done
-if [ -z "$PYBIN" ]; then
-  echo "[FAIL] 找不到可用的 Python 3.8+（Python 3.10 仅绑定导入/探针需要）"
-  exit 1
+if [ -z "$PY_BIN" ] && command -v py >/dev/null 2>&1; then
+  if py -3.10 -c 'import sys' >/dev/null 2>&1; then
+    PY_BIN="py"
+    PY_ARGS="-3.10"
+  fi
 fi
-PY() { $PYBIN "$@"; }
-echo "python : $PYBIN -> $($PYBIN -c 'import sys;print(sys.executable)' 2>/dev/null)"
-if ! $PYBIN -c 'import sys; sys.exit(0 if sys.version_info[:2] == (3, 10) else 1)' 2>/dev/null; then
+if [ -z "$PY_BIN" ]; then echo "[FAIL] 找不到 python3 / py"; exit 1; fi
+
+py_run() {
+  if [ -n "$PY_ARGS" ]; then
+    "$PY_BIN" $PY_ARGS "$@"
+  else
+    "$PY_BIN" "$@"
+  fi
+}
+
+if ! py_run -c 'import sys;raise SystemExit(0 if sys.version_info[:2]==(3,10) else 1)' 2>/dev/null; then
   echo "[WARN] 当前 Python 不是 3.10：selfcheck 可继续，但 probe_api.py / 绑定导入需 3.10"
 fi
 
@@ -2779,28 +2795,32 @@ run() {
 }
 
 if [ -f "$KIT/_维护/gen_manifest.py" ]; then
-  run "技能包清单" PY "$KIT/_维护/gen_manifest.py" --check
+  run "技能包清单" py_run "$KIT/_维护/gen_manifest.py" --check
 else
   echo "[INFO] 未找到 gen_manifest.py（独立使用技能包时跳过清单核对）"
 fi
 
-run "版本核对" PY "$SCRIPTS/check_versions.py" --root "$ROOT"
-run "文档一致性" PY "$SCRIPTS/check_docs_consistency.py" --root "$ROOT"
-run "坏链检查" PY "$SCRIPTS/check_links.py" --root "$ROOT"
+run "版本核对" py_run "$SCRIPTS/check_versions.py" --root "$ROOT"
+run "文档一致性" py_run "$SCRIPTS/check_docs_consistency.py" --root "$ROOT"
+run "坏链检查" py_run "$SCRIPTS/check_links.py" --root "$ROOT"
 
 if [ -f "$ROOT/.tl-devkit/doc-index.jsonl" ]; then
-  run "索引过期检查" PY "$SCRIPTS/gen_doc_index.py" --root "$ROOT" --check-stale
+  echo
+  echo "== 索引过期检查 =="
+  if ! py_run "$SCRIPTS/gen_doc_index.py" --root "$ROOT" --check-stale; then
+    echo "[WARN] 索引过期不影响交付，建议重建（不计入失败）"
+  fi
 else
   echo
   echo "[INFO] 无文档索引，跳过过期检查（可 gen_doc_index.py --build）"
 fi
 
 if [ -f "$KIT/_维护/run_evals.py" ]; then
-  run "金标准问答" PY "$KIT/_维护/run_evals.py" --root "$ROOT"
+  run "金标准问答" py_run "$KIT/_维护/run_evals.py" --root "$ROOT"
 fi
 
 if [ "$WITH_INDEX" -eq 1 ]; then
-  run "文档索引重建" PY "$SCRIPTS/gen_doc_index.py" --root "$ROOT" --build
+  run "文档索引重建" py_run "$SCRIPTS/gen_doc_index.py" --root "$ROOT" --build
 fi
 
 echo
