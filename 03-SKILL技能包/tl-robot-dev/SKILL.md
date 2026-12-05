@@ -1,7 +1,7 @@
 ---
 name: tl-robot-dev
 description: "做天链（TL）TCB 系列协作机械臂二次开发与联调排障时用（上位机 SDK 为主，含 ROS2 基础事实）：先版本分诊确认代际，再定位资料、生成代码、三级验证；连不上/上电失败/servo 无响应走排障入口。"
-version: 0.1.7
+version: 0.1.8
 author: tlibot
 platforms: [linux, windows]
 tags: [tianlian, tl, tcb, robot, sdk, 二次开发, python, cpp, devkit, agent, skill]
@@ -56,7 +56,7 @@ print(tl.get_library_version())
 
 | 客户的说法 | 按这个顺序查（前一步不过不要跳下一步） | 必须先问清 |
 |---|---|---|
-| **连不上 / 超时** | ① IP 是否正确（示例默认 `192.168.1.13`）② 端口是否 **6001**（不是 7000；7000 只给伺服）③ 本机与控制器是否同网段、能否 ping ④ 是不是**别的程序还占着**控制器（含上次异常退出的进程）⑤ 用 `connect_robot` 判断可达性，**不要**用裸 TCP 探端口下结论 | 用什么连（SDK / 自己写的 socket）、报错原文、控制器 IP、是否刚强杀过客户端 |
+| **连不上 / 超时** | ① IP 是否正确（示例默认 `192.168.1.13`）② 端口是否 **6001**（不是 7000；7000 只给伺服）③ 本机与控制器是否同网段、能否 ping ④ 是不是**别的程序还占着**控制器（含上次异常退出的进程）⑤ 用 `connect_robot` 判可达性（**返回 ≥0 不代表已连上**，见硬约束 #24），**不要**用裸 TCP 探端口下结论 | 用什么连（SDK / 自己写的 socket）、报错原文、控制器 IP、是否刚强杀过客户端 |
 | **`connect_robot` 返回 -1** | ① 端口/协议是否 6001 ② 控制器是否上电、网络是否通 ③ 是否连到了错误设备 ④ 换一台已知正常的客户端交叉验证 | 同上 + 控制器面板状态 |
 | **能连上，一调就失败** | ① 先判**返回码**（见下表）② 句柄是否**跨端口**用了（6001 的句柄传给只认 7000 的接口 → `-2`/`-4`）③ 前置状态（上电了吗？示教模式吗？队列开了吗？） | 哪个接口、返回码、调用顺序 |
 | **返回成功，但"没反应"**（最费时间） | ① servoJ：是否先 `open_servoJ` 再 `set_servoJ_pos`（未开就发 → `-4`）② 7 元素向量是否只传了 6 个 ③ 运动指令是否在**示教模式（mode 0）**下发（运行模式不可用）④ 队列是否已 `queue_motion_send_to_controller` ⑤ CST 的重力补偿开关是否与预期相反 | 返回码、序、是否上过电、周期多少 |
@@ -254,11 +254,11 @@ python scripts/log_issue.py --type doc-and-reality \
 | 涉及 ROS2（启动方式 / 接口 / 单位 / Windows） | `references/ros2-basics.md` |
 | 想记一条问题 | `references/feedback.md` |
 
-## 硬约束速查（红线级事实 · 核对日期 2026-12-04）
+## 硬约束速查（红线级事实 · 核对日期 2026-12-05）
 
 | # | 约束 | 出处 |
 |---|---|---|
-| 1 | **版本三件套**：SDK V3.2.0 ↔ 控制器 24.10.0-20261112150423 ↔ 平台产物；`get_library_version()` 返回 `V3.2.0-0-g99a5905-20261124(Base:2.0.4-20261120-1089a34)` | 发行包实测 + CHANGELOG |
+| 1 | **版本三件套**：SDK V3.2.0 ↔ 控制器 24.10.0-20261112150423 ↔ 平台产物；`get_library_version()` 返回 `V3.2.0-0-g99a5905-20261124(Base:2.0.4-20261120-1089a34)`（Linux）/ `…(Base:2.0.4-20261120-231be86)`（Windows）——**Base 段随构建而异，不是 SDK 版本** | 发行包实测 + CHANGELOG |
 | 2 | **端口分工**：6001 = 指令/状态；7000 = 伺服高频与实时状态。常规运动只连 6001；用 servoJ/CSV/CST/插值/恒力才连 7000，两者返回**独立句柄**，不可互换 | PY 手册 4.1 §6 |
 | 3 | **7000 五组互斥**：servoJ、CSV、CST、伺服插值、恒力驻留共用同一 servoJ 会话，**任意时刻只能开一组**，切换前先 `close_*` | PY 手册 4.1 §6、5.1.4、5.1.7、5.2、5.3 |
 | 4 | **上电两步 + 延时**：`set_servo_state(sock,1)` → 500ms → `set_servo_poweron(sock)`；上电或切模式后建议 **等 2s** 再发运动 | PY 手册 4.1 §7 |
@@ -281,6 +281,9 @@ python scripts/log_issue.py --type doc-and-reality \
 | 21 | **ROS2 与 SDK 同名不同仓**：ROS2 V3.2.0 ≠ 上位机 SDK V3.2.0；升级须两边成对，并与控制器版本对齐 | `00-总览/版本对照表.md` |
 | 22 | **ROS2 启动驱动即自动上电**：`tl_driver` 启动流程含 `clear_error → power_off → power_on → 等 2s`，无“只连不上电”参数。无现场许可不要 launch | `02-ROS2/V3.2.0（当前）/src/node/driver_node.cpp` |
 | 23 | **`tl_bringup` 不能传 IP**：各机型 bringup 只传 `arm_type`；换 IP 用 `tl_driver.launch.py arm_ip:=...` | `02-ROS2/V3.2.0（当前）/src/tl_bringup/launch/` |
+| 24 | **`connect_robot` 返回值 ≥0 不等于已连上**：Windows 实测对不可达 IP 也返回正数 fd（异步连接，随后后台打印 `Service IP = ... Connect break.`）。判可达须再查 `get_connection_status`，或发起一次真实只读调用 | V3.2.0 Windows 实测（2026-12-05） |
+| 25 | **`set_connect_timeout_seconds` 陷阱（Windows）**：先设超时再连失败会**原生崩溃**（退出码 `-1073741819` = `0xC0000005`），拿不到 `-1`；无真机探测时不要先设超时 | V3.2.0 Windows 实测（2026-12-05） |
+| 26 | **MSVC 必须 `/utf-8`**：SDK 头文件为 UTF-8 且含大量中文注释，zh-CN（cp936）下不加 `/utf-8` 会刷 `C4819`，开 `/WX` 直接失败 | V3.2.0 Windows 实测（2026-12-05） |
 
 ## 安全红线
 

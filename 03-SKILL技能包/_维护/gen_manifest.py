@@ -62,7 +62,8 @@ def list_files(base):
         for f in sorted(fns):
             if f.endswith((".pyc", ".pyo")):
                 continue
-            out.append(os.path.relpath(os.path.join(dp, f), base))
+            # 统一用正斜杠：Windows 下 os.sep 是反斜杠，会让 PURPOSE 查不到、清单路径也难看
+            out.append(os.path.relpath(os.path.join(dp, f), base).replace(os.sep, "/"))
     return sorted(out)
 
 

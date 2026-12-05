@@ -12,18 +12,25 @@
 | `gen_doc_index.py` | 生成/检索本地文档索引（替代外部文档站） | Python 3 |
 | `check_versions.py` | 技能版 ↔ 对照表 ↔ 发行包 ↔ 绑定 ↔ ROS2 目录/CHANGELOG | Python 3 |
 | `check_links.py` | Markdown 相对链接坏链检查（跳过上游手册） | Python 3 |
-| `selfcheck.sh` | 一键串起：清单 / 版本 / 一致性 / 坏链（可选索引重建） | bash + Python 3 |
+| `selfcheck.sh` | 一键串起：清单 / 版本 / 一致性 / 坏链（可选索引重建） | bash + Python 3（Windows 需 Git Bash / WSL） |
 | `log_issue.py` | 写本地问题台账（自动脱敏、不联网） | Python 3 |
 | `baseline.json` | `check_docs_consistency.py` 的基线（自动生成，勿手改） | — |
 
-> **实测状态**：Linux 脚本已实测（Ubuntu 22.04 + Python 3.10）；
-> `check_build_windows.ps1` **未在 Windows 实机验证**（截至 2026-12-05），首次使用请记录差异。
+> **实测状态**：
+> - Linux 脚本已实测（Ubuntu 22.04 + Python 3.10）
+> - `check_build_windows.ps1` **已在 Windows 10 x64 + PowerShell 5.1 + Python 3.10.11 实测通过**（2026-12-05：L1 语法 / L2 Python 导入 + C++ 编译链接 / L3 无硬件运行）
+> - `selfcheck.sh` 是 bash 脚本：Windows 上需 **Git Bash**（如 `D:\Git\bin\bash.exe`）或 WSL；
+>   只想验 Windows 运行环境时直接用 `check_build_windows.ps1`，不依赖 bash
+> - 两个 `.sh` / `.ps1` 都会**跳过**缺失的可选依赖（无 cmake/编辑器时只 `[INFO]`，不判失败）
 
 ## 常用命令
 
 ```bash
 # 0. 改了任何东西之后（最快的一遍）
 bash scripts/selfcheck.sh --root <devkit>
+
+# 0-w. Windows 环境三级自检（不依赖 bash；装了 VS Build Tools 会顺带编 C++）
+powershell -ExecutionPolicy Bypass -File scripts/check_build_windows.ps1 -Root <devkit>
 
 # 1. 第一次用：建立文档索引 + 文档基线
 python3 scripts/gen_doc_index.py --root <devkit> --build
