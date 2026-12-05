@@ -1,4 +1,4 @@
-# 天链（TL）技能包 · 单文件版（v0.1.1）
+# 天链（TL）技能包 · 单文件版（v0.1.2）
 
 > 由 `_维护/gen_manifest.py` 自动生成，勿手改。
 > 规范版本在 `tl-sdk-dev/`；本文件仅用于「一次读完」。
@@ -36,7 +36,7 @@
 ---
 name: tl-sdk-dev
 description: "做天链（TL）TCB 系列协作机械臂上位机二次开发与联调排障时用：先用版本分诊确认 SDK/控制器代际，再按流程定位资料、生成代码、三级验证；连不上/上电失败/servo 无响应走排障入口。"
-version: 0.1.1
+version: 0.1.2
 author: tlibot
 platforms: [linux, windows]
 tags: [tianlian, tl, tcb, robot, sdk, 二次开发, python, cpp, devkit, agent, skill]
@@ -47,7 +47,7 @@ tags: [tianlian, tl, tcb, robot, sdk, 二次开发, python, cpp, devkit, agent, 
 > - 面向 TCB 系列协作机械臂的**上位机 SDK**（C++ / Python）二次开发。
 > - 对应：**SDK V3.2.0**（2026-11-23）· 控制器 **24.10.0-20261112150423** · Python 3.10
 > - 本技能自带 `references/`（资料地图 · 版本分诊 · 问题索引 · 避坑清单 · 验证 SOP · 单位与约定 · 问题台账）与 `scripts/`（自检 · 探针 · 文档一致性 · 索引生成 · 版本核对 · 台账），**可整目录拷贝**到任何支持 Agent Skills 的平台。
-> - **v0.1 覆盖范围：只覆盖上位机 SDK 通道。** ROS2、Web 示教器插件、伺服透传专题尚未纳入，相关请求按第 2 步处理。
+> - **v0.1 覆盖范围：流程只覆盖上位机 SDK 通道。** ROS2 V3.2.0 源码已收录（可查证接口与示例），但尚无成体系的 ROS2 流程；Web 示教器插件、伺服透传专题未纳入。
 
 ## 本技能做什么 / 不做什么
 
@@ -65,7 +65,7 @@ tags: [tianlian, tl, tcb, robot, sdk, 二次开发, python, cpp, devkit, agent, 
 |---|---|---|
 | 头文件 `tl_*.h`，`namespace tl`，库 `libtl_host.so` / `tl_host.dll`，Python 模块 `_tl_host` | **新版 TL SDK 3.x**（本技能主线） | 按本文件第 1~9 步 |
 | 头文件 `nrc_*.h`，库 `libnrc_host.so` / `nrc_host.dll`，Python 模块 `_nrc_host` | **旧版 NRC SDK 2.x** | 本 devkit **不收录**，转技术支持；**不要**把两代头文件/库混放（识别法见 `references/version-triage.md`） |
-| ROS2 功能包、`arm_type=tcb6xx` | ROS2（V3=Web 示教器；V2=老 PC 示教器） | v0.1 不覆盖，说明"后续版本接入" |
+| ROS2 功能包、`arm_type=tcb6xx` | ROS2（V3=Web 示教器；V2=老 PC 示教器） | 源码已收录 V3.2.0；技能流程未覆盖 |
 | 网页插件、`plugin-sdk/index.js` | Web 示教器插件二次开发 | v0.1 不覆盖，待确认投放范围 |
 
 **版本三方对齐（必做）**：
@@ -126,7 +126,7 @@ print(tl.get_library_version())
 |---|---|
 | 接口名、签名、返回值、编译链接、库文件、头文件、上电/运动/IO/Modbus/作业、Python 调用、坐标变换、本地运动学 | **本技能第 1~9 步（上位机 SDK）** |
 | `servoJ` / CSV / CST / `servo_movej` / `servo_movel` / 恒力 | **仍是上位机 SDK**，但只走第 7000 端口章节（手册 5.x），并先看《硬约束速查》#2/#3 |
-| ROS2 话题/服务/Action、MoveIt2、Gazebo、`tl_driver` | **v0.1 不覆盖** —— 说明"ROS2 V3 接入中"，先按 `02-ROS/README.md` 指引 |
+| ROS2 话题/服务/Action、MoveIt2、Gazebo、`tl_driver` | **源码已收录**（`02-ROS2/V3.2.0（当前）/`）但**流程未覆盖** —— 可查源码与 README，不要套用 SDK 流程 |
 | Web 示教器插件、`plugin-sdk`、页面里调接口 | **v0.1 不覆盖**（本 devkit 无此交付物） |
 | 工艺参数、选型、示教器操作、通讯配置、保修 | 非二开 → 第 3 步 |
 
@@ -664,7 +664,7 @@ SDK 提供本地换算工具（纯算术，可在常量表达式里用）：
 │       ├── 02-库文件/                 linux-x86 / linux-arm64 / windows(+debug)
 │       ├── 03-文档/                   CPP/PY 手册（PDF+MD）· 用户手册 · CHANGELOG
 │       └── 04-示例/                   cpp/（35）· py/（31）
-├── 02-ROS/                            ROS2 V3，暂缓接入
+├── 02-ROS2/                           ROS2 V3.2.0 源码（14 款机型）
 ├── 03-SKILL技能包/                    技能本体 + 分发物料
 └── .agents/skills/tl-sdk-dev/         零安装位（与技能本体同源）
 ```
@@ -875,7 +875,7 @@ python scripts/log_issue.py \
 | 报错码 -1..-6 什么意思 | `SKILL.md` 返回码速查；枚举定义在 `include/tl_types.h` |
 | 控制器报错/日志 | `log_download_by_quantity`（手册 4.3.1）+ `set_receive_error_or_warnning_message_callback`（4.5.14） |
 | Modbus 怎么接夹爪 | 手册 4.17 + `ex_inspire_claw` / `ex_omnipicker_claw` |
-| ROS2 话题/服务 | **本地未收录** → `02-ROS/README.md`；不猜接口名 |
+| ROS2 话题/服务/Action | `02-ROS2/V3.2.0（当前）/src/tl_ros2_interface/` + `src/tl_driver/README.md`；不猜接口名 |
 | 工艺/选型/操作/保修 | 非二开 → 官网技术支持 0816-2120022 |
 
 ## 定位不顺利时的三条纪律
@@ -1137,7 +1137,7 @@ cat 01-上位机/v3.2.0（当前）/03-文档/CHANGELOG.md | head -6
 |---|---|
 | devkit 基线 | `SDK V3.2.0`（2026-11-23） |
 | 控制器 | `24.10.0-20261112150423` |
-| ROS2 | V3（**未纳入**，URDF 变更中） |
+| ROS2 | V3.2.0（源码已收录；14 款机型） |
 | Python | 3.10 |
 | Ubuntu | 22.04 构建 / 22.04+ 运行 |
 
@@ -1816,7 +1816,9 @@ import os
 import re
 import sys
 
-TEXT_EXT = {".md", ".txt", ".h", ".hpp", ".pyi", ".cpp", ".py", ".json", ".yaml", ".yml"}
+TEXT_EXT = {".md", ".txt", ".h", ".hpp", ".pyi", ".cpp", ".py", ".json",
+            ".yaml", ".yml", ".urdf", ".xacro", ".srdf",
+            ".msg", ".srv", ".action"}
 SKIP_DIRS = {".git", "build", "install", "log", "__pycache__", ".tl-devkit",
              "third_party", ".vscode", "node_modules"}
 MAX_BYTES = 4 * 1024 * 1024
@@ -1825,7 +1827,9 @@ MAX_BYTES = 4 * 1024 * 1024
 def iter_files(root):
     for dirpath, dirnames, filenames in os.walk(root):
         dirnames[:] = [d for d in dirnames
-                       if d not in SKIP_DIRS and not d.startswith("tl_sdk-V")]
+                       if d not in SKIP_DIRS
+                       and not d.startswith("tl_sdk-V")
+                       and not d.startswith("tl_robot_ros2-V")]
         for fn in filenames:
             ext = os.path.splitext(fn)[1].lower()
             if ext not in TEXT_EXT:

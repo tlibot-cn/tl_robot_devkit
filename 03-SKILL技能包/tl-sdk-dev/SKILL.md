@@ -1,7 +1,7 @@
 ---
 name: tl-sdk-dev
 description: "做天链（TL）TCB 系列协作机械臂上位机二次开发与联调排障时用：先用版本分诊确认 SDK/控制器代际，再按流程定位资料、生成代码、三级验证；连不上/上电失败/servo 无响应走排障入口。"
-version: 0.1.1
+version: 0.1.2
 author: tlibot
 platforms: [linux, windows]
 tags: [tianlian, tl, tcb, robot, sdk, 二次开发, python, cpp, devkit, agent, skill]
@@ -12,7 +12,7 @@ tags: [tianlian, tl, tcb, robot, sdk, 二次开发, python, cpp, devkit, agent, 
 > - 面向 TCB 系列协作机械臂的**上位机 SDK**（C++ / Python）二次开发。
 > - 对应：**SDK V3.2.0**（2026-11-23）· 控制器 **24.10.0-20261112150423** · Python 3.10
 > - 本技能自带 `references/`（资料地图 · 版本分诊 · 问题索引 · 避坑清单 · 验证 SOP · 单位与约定 · 问题台账）与 `scripts/`（自检 · 探针 · 文档一致性 · 索引生成 · 版本核对 · 台账），**可整目录拷贝**到任何支持 Agent Skills 的平台。
-> - **v0.1 覆盖范围：只覆盖上位机 SDK 通道。** ROS2、Web 示教器插件、伺服透传专题尚未纳入，相关请求按第 2 步处理。
+> - **v0.1 覆盖范围：流程只覆盖上位机 SDK 通道。** ROS2 V3.2.0 源码已收录（可查证接口与示例），但尚无成体系的 ROS2 流程；Web 示教器插件、伺服透传专题未纳入。
 
 ## 本技能做什么 / 不做什么
 
@@ -30,7 +30,7 @@ tags: [tianlian, tl, tcb, robot, sdk, 二次开发, python, cpp, devkit, agent, 
 |---|---|---|
 | 头文件 `tl_*.h`，`namespace tl`，库 `libtl_host.so` / `tl_host.dll`，Python 模块 `_tl_host` | **新版 TL SDK 3.x**（本技能主线） | 按本文件第 1~9 步 |
 | 头文件 `nrc_*.h`，库 `libnrc_host.so` / `nrc_host.dll`，Python 模块 `_nrc_host` | **旧版 NRC SDK 2.x** | 本 devkit **不收录**，转技术支持；**不要**把两代头文件/库混放（识别法见 `references/version-triage.md`） |
-| ROS2 功能包、`arm_type=tcb6xx` | ROS2（V3=Web 示教器；V2=老 PC 示教器） | v0.1 不覆盖，说明"后续版本接入" |
+| ROS2 功能包、`arm_type=tcb6xx` | ROS2（V3=Web 示教器；V2=老 PC 示教器） | 源码已收录 V3.2.0；技能流程未覆盖 |
 | 网页插件、`plugin-sdk/index.js` | Web 示教器插件二次开发 | v0.1 不覆盖，待确认投放范围 |
 
 **版本三方对齐（必做）**：
@@ -91,7 +91,7 @@ print(tl.get_library_version())
 |---|---|
 | 接口名、签名、返回值、编译链接、库文件、头文件、上电/运动/IO/Modbus/作业、Python 调用、坐标变换、本地运动学 | **本技能第 1~9 步（上位机 SDK）** |
 | `servoJ` / CSV / CST / `servo_movej` / `servo_movel` / 恒力 | **仍是上位机 SDK**，但只走第 7000 端口章节（手册 5.x），并先看《硬约束速查》#2/#3 |
-| ROS2 话题/服务/Action、MoveIt2、Gazebo、`tl_driver` | **v0.1 不覆盖** —— 说明"ROS2 V3 接入中"，先按 `02-ROS/README.md` 指引 |
+| ROS2 话题/服务/Action、MoveIt2、Gazebo、`tl_driver` | **源码已收录**（`02-ROS2/V3.2.0（当前）/`）但**流程未覆盖** —— 可查源码与 README，不要套用 SDK 流程 |
 | Web 示教器插件、`plugin-sdk`、页面里调接口 | **v0.1 不覆盖**（本 devkit 无此交付物） |
 | 工艺参数、选型、示教器操作、通讯配置、保修 | 非二开 → 第 3 步 |
 

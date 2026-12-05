@@ -14,7 +14,7 @@
 │       ├── 02-库文件/                 linux-x86 / linux-arm64 / windows(+debug)
 │       ├── 03-文档/                   CPP/PY 手册（PDF+MD）· 用户手册 · CHANGELOG
 │       └── 04-示例/                   cpp/（35）· py/（31）
-├── 02-ROS/                            ROS2 V3，暂缓接入
+├── 02-ROS2/                           ROS2 V3.2.0 源码（14 款机型）
 ├── 03-SKILL技能包/                    技能本体 + 分发物料
 └── .agents/skills/tl-sdk-dev/         零安装位（与技能本体同源）
 ```

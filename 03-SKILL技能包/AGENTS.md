@@ -21,7 +21,7 @@
 | `tl_*.h` / `libtl_host.so` / `_tl_host` | 新版 3.x | 正常开发 |
 | `nrc_*.h` / `libnrc_host.so` / `_nrc_host` | 旧版 2.x | 本 devkit 不收录，转技术支持；**不要混用** |
 | `plugin-sdk` / 网页插件 | Web 示教器插件 | 当前不覆盖 |
-| `tl_driver` / ROS2 | ROS2 | 当前不覆盖 |
+| `tl_driver` / ROS2 | ROS2 | 源码已收录 V3.2.0；技能流程未覆盖 |
 
 ```python
 import tl_interface as tl

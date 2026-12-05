@@ -17,7 +17,9 @@ import os
 import re
 import sys
 
-TEXT_EXT = {".md", ".txt", ".h", ".hpp", ".pyi", ".cpp", ".py", ".json", ".yaml", ".yml"}
+TEXT_EXT = {".md", ".txt", ".h", ".hpp", ".pyi", ".cpp", ".py", ".json",
+            ".yaml", ".yml", ".urdf", ".xacro", ".srdf",
+            ".msg", ".srv", ".action"}
 SKIP_DIRS = {".git", "build", "install", "log", "__pycache__", ".tl-devkit",
              "third_party", ".vscode", "node_modules"}
 MAX_BYTES = 4 * 1024 * 1024
@@ -26,7 +28,9 @@ MAX_BYTES = 4 * 1024 * 1024
 def iter_files(root):
     for dirpath, dirnames, filenames in os.walk(root):
         dirnames[:] = [d for d in dirnames
-                       if d not in SKIP_DIRS and not d.startswith("tl_sdk-V")]
+                       if d not in SKIP_DIRS
+                       and not d.startswith("tl_sdk-V")
+                       and not d.startswith("tl_robot_ros2-V")]
         for fn in filenames:
             ext = os.path.splitext(fn)[1].lower()
             if ext not in TEXT_EXT:
