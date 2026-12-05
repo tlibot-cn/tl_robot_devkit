@@ -1,7 +1,7 @@
 ---
 name: tl-sdk-dev
 description: "做天链（TL）TCB 系列协作机械臂上位机二次开发与联调排障时用：先用版本分诊确认 SDK/控制器代际，再按流程定位资料、生成代码、三级验证；连不上/上电失败/servo 无响应走排障入口。"
-version: 0.1.2
+version: 0.1.3
 author: tlibot
 platforms: [linux, windows]
 tags: [tianlian, tl, tcb, robot, sdk, 二次开发, python, cpp, devkit, agent, skill]
@@ -213,6 +213,7 @@ import tl_interface as tl
 **排查顺序**：先怀疑"返回值形态假设"与"接口时序假设"，再怀疑业务逻辑。
 
 脚本：`scripts/check_build_linux.sh` · `scripts/check_build_windows.ps1` · `scripts/probe_api.py`
+一键自检：`bash scripts/selfcheck.sh`（清单 / 版本 / 文档一致性 / 坏链）
 完整 SOP：`references/verify-playbook.md`
 
 ## 第 9 步 · 交付与问题台账
@@ -273,6 +274,10 @@ python scripts/log_issue.py --type doc-and-reality \
 | 15 | **下电会断网**：`set_servo_poweroff` 后网络自动断开，`disconnect_robot` 返回 `-1` 属正常，无需处理 | PY 手册 4.1 §7 |
 | 16 | **平台产物不可混用**：Debug/Release（Windows LNK2038）、ARM64/x86_64、Python 版本标签 | 发行包目录结构 |
 | 17 | **C++ 必须 17**：`tl_utility.h` 的 constexpr 函数含局部变量/多语句，C++11/14 编译报 `body of constexpr function ... not a return-statement`；Linux 建议 GCC 11+ | 手册 二.2、官方示例 `CMAKE_CXX_STANDARD 17` |
+| 18 | **ROS2 单位是 REP 103**：`/joint_states` = rad、`/tcp_pose` = m + rad、`move_linear` 速度 = m/s。**不要**套用 SDK 的 mm / 度 / 混合制 | `02-ROS2/V3.2.0（当前）/src/tl_driver/doc/tl_driver单位对照表.md` |
+| 19 | **ROS2 机型覆盖**：发行版 **14 款**；24 款为开发线，待下个版本发布。`arm_type` 小写无短横（如 `tcb605lv`） | `00-总览/机型总表.md` |
+| 20 | **ROS2 的 SDK 入口在 `tl_driver` 内部**（6001/7000）；用户侧只通过话题 / 服务 / Action 交互。**禁止臆造服务名**：先 grep `src/tl_ros2_interface/` | `02-ROS2/V3.2.0（当前）/src/tl_ros2_interface/` |
+| 21 | **ROS2 与 SDK 同名不同仓**：ROS2 V3.2.0 ≠ 上位机 SDK V3.2.0；升级须两边成对，并与控制器版本对齐 | `00-总览/版本对照表.md` |
 
 ## 安全红线
 
@@ -301,4 +306,5 @@ python scripts/log_issue.py --type doc-and-reality \
 - `references/conventions-units.md` —— 单位、坐标系、模式、向量长度、返回值形态
 - `references/feedback.md` —— 问题台账 SOP（本地留档、脱敏白名单、模板）
 - `scripts/README.md` —— 脚本用法
+- `scripts/selfcheck.sh` —— 一键自检（清单 / 版本 / 一致性 / 坏链）
 - `assets/` —— 最小 C++ / Python 工程模板

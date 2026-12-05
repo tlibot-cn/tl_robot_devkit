@@ -10,13 +10,18 @@
 | `probe_api.py` | 探针：符号/类型/返回值形态；给 `--ip` 时做只读档 | Python 3.10 + SDK |
 | `check_docs_consistency.py` | 头文件 `TL_API` 数 ↔ `.pyi` ↔ 手册条目 与基线对比 | Python 3 |
 | `gen_doc_index.py` | 生成/检索本地文档索引（替代外部文档站） | Python 3 |
-| `check_versions.py` | SKILL 版本 ↔ 版本对照表 ↔ 发行包 ↔ 绑定自报版本 | Python 3 |
+| `check_versions.py` | 技能版 ↔ 对照表 ↔ 发行包 ↔ 绑定 ↔ ROS2 目录/CHANGELOG | Python 3 |
+| `check_links.py` | Markdown 相对链接坏链检查（跳过上游手册） | Python 3 |
+| `selfcheck.sh` | 一键串起：清单 / 版本 / 一致性 / 坏链（可选索引重建） | bash + Python 3 |
 | `log_issue.py` | 写本地问题台账（自动脱敏、不联网） | Python 3 |
 | `baseline.json` | `check_docs_consistency.py` 的基线（自动生成，勿手改） | — |
 
 ## 常用命令
 
 ```bash
+# 0. 改了任何东西之后（最快的一遍）
+bash scripts/selfcheck.sh --root <devkit>
+
 # 1. 第一次用：建立文档索引 + 文档基线
 python3 scripts/gen_doc_index.py --root <devkit> --build
 python3 scripts/check_docs_consistency.py --root <devkit> --write-baseline

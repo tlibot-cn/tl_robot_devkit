@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""版本三方核对：SKILL.md / 00-总览版本对照表 / 实际绑定。
+"""版本核对：SKILL.md / 版本对照表 / 实际绑定 / ROS2 目录。
 
 用法：
   python check_versions.py --root <devkit>
@@ -25,17 +25,20 @@ def read_skill_version(root):
 
 
 def read_table(root):
-    p = os.path.join(root, "00-总览", "版本对照表.txt")
+    p = os.path.join(root, "00-总览", "版本对照表.md")
     if not os.path.exists(p):
         return {}
     txt = open(p, encoding="utf-8", errors="replace").read()
     out = {}
-    m = re.search(r"上位机 SDK\s+(V[0-9.]+)", txt)
+    m = re.search(r"\|\s*上位机 SDK\s*\|\s*\*\*V([0-9.]+)\*\*", txt)
     if m:
-        out["sdk"] = m.group(1).lstrip("V")
-    m = re.search(r"SDK 自报版本\s+(\S+)", txt)
+        out["sdk"] = m.group(1)
+    m = re.search(r"\|\s*SDK 自报版本\s*\|\s*`([^`]+)`", txt)
     if m:
         out["self"] = m.group(1)
+    m = re.search(r"\|\s*ROS2\s*\|\s*\*\*V([0-9.]+)\*\*", txt)
+    if m:
+        out["ros2"] = m.group(1)
     return out
 
 
@@ -68,6 +71,25 @@ def read_binding(root):
     return out
 
 
+def read_ros2(root):
+    """取 02-ROS2 下当前版本目录与 CHANGELOG 记录的版本。"""
+    out = {}
+    ds = sorted(glob.glob(os.path.join(root, "02-ROS2", "V*")))
+    if not ds:
+        return out
+    cur = ds[-1]
+    m = re.search(r"V([0-9.]+)", os.path.basename(cur))
+    if m:
+        out["dir"] = m.group(1)
+    ch = os.path.join(cur, "CHANGELOG.md")
+    if os.path.exists(ch):
+        txt = open(ch, encoding="utf-8", errors="replace").read()
+        m = re.search(r"##\s*\[([0-9]+\.[0-9]+\.[0-9]+)\]", txt)
+        if m:
+            out["changelog"] = m.group(1)
+    return out
+
+
 def find_devkit_root():
     """从脚本位置向上找含 01-上位机/ 的目录（兼容零安装位）。"""
     d = os.path.dirname(os.path.abspath(__file__))
@@ -90,13 +112,17 @@ def main():
     skill = read_skill_version(root)
     table = read_table(root)
     bind = read_binding(root)
+    ros2 = read_ros2(root)
 
     print("== 版本信息 ==")
     print("技能版本        :", skill or "<读不到>")
     print("对照表 SDK      :", table.get("sdk") or "<读不到>")
     print("对照表自报版本  :", table.get("self") or "<读不到>")
+    print("对照表 ROS2     :", table.get("ros2") or "<无>")
     print("发行包目录版本  :", bind.get("release_dir") or "<无 tl_sdk-V*>")
     print("绑定自报版本    :", bind.get("binding") or bind.get("binding_error") or "<无>")
+    print("ROS2 目录版本   :", ros2.get("dir") or "<无 02-ROS2/V*>")
+    print("ROS2 CHANGELOG  :", ros2.get("changelog") or "<无>")
 
     fails = []
     if not skill:
@@ -108,6 +134,13 @@ def main():
     b = bind.get("binding") or ""
     if b and table.get("sdk") and not b.lstrip("V").startswith(table["sdk"]):
         fails.append("绑定版本(%s) 与对照表 SDK(%s) 不匹配" % (b, table["sdk"]))
+    if table.get("ros2") and ros2.get("dir") and table["ros2"] != ros2["dir"]:
+        fails.append("对照表 ROS2(%s) != 02-ROS2 目录(%s)"
+                     % (table["ros2"], ros2["dir"]))
+    if ros2.get("dir") and ros2.get("changelog") and \
+            ros2["dir"] != ros2["changelog"]:
+        fails.append("ROS2 目录(%s) != 其 CHANGELOG(%s)"
+                     % (ros2["dir"], ros2["changelog"]))
 
     print("\n== 结论 ==")
     if fails:

@@ -1,4 +1,4 @@
-# 天链（TL）技能包 · 单文件版（v0.1.2）
+# 天链（TL）技能包 · 单文件版（v0.1.3）
 
 > 由 `_维护/gen_manifest.py` 自动生成，勿手改。
 > 规范版本在 `tl-sdk-dev/`；本文件仅用于「一次读完」。
@@ -21,10 +21,12 @@
 - `scripts/check_build_linux.sh` — 三级自检（Linux）
 - `scripts/check_build_windows.ps1` — 三级自检（Windows）
 - `scripts/check_docs_consistency.py` — 头文件↔pyi↔手册 一致性 / 基线对比
-- `scripts/check_versions.py` — 版本三方核对
+- `scripts/check_links.py` — Markdown 坏链检查
+- `scripts/check_versions.py` — 版本三方核对（含 ROS2）
 - `scripts/gen_doc_index.py` — 本地文档索引与检索
 - `scripts/log_issue.py` — 本地问题台账（脱敏、不联网）
 - `scripts/probe_api.py` — 探针：符号/类型/返回值形态 + 可选只读档
+- `scripts/selfcheck.sh` — 一键自检（清单/版本/一致性/坏链）
 
 ---
 
@@ -36,7 +38,7 @@
 ---
 name: tl-sdk-dev
 description: "做天链（TL）TCB 系列协作机械臂上位机二次开发与联调排障时用：先用版本分诊确认 SDK/控制器代际，再按流程定位资料、生成代码、三级验证；连不上/上电失败/servo 无响应走排障入口。"
-version: 0.1.2
+version: 0.1.3
 author: tlibot
 platforms: [linux, windows]
 tags: [tianlian, tl, tcb, robot, sdk, 二次开发, python, cpp, devkit, agent, skill]
@@ -248,6 +250,7 @@ import tl_interface as tl
 **排查顺序**：先怀疑"返回值形态假设"与"接口时序假设"，再怀疑业务逻辑。
 
 脚本：`scripts/check_build_linux.sh` · `scripts/check_build_windows.ps1` · `scripts/probe_api.py`
+一键自检：`bash scripts/selfcheck.sh`（清单 / 版本 / 文档一致性 / 坏链）
 完整 SOP：`references/verify-playbook.md`
 
 ## 第 9 步 · 交付与问题台账
@@ -308,6 +311,10 @@ python scripts/log_issue.py --type doc-and-reality \
 | 15 | **下电会断网**：`set_servo_poweroff` 后网络自动断开，`disconnect_robot` 返回 `-1` 属正常，无需处理 | PY 手册 4.1 §7 |
 | 16 | **平台产物不可混用**：Debug/Release（Windows LNK2038）、ARM64/x86_64、Python 版本标签 | 发行包目录结构 |
 | 17 | **C++ 必须 17**：`tl_utility.h` 的 constexpr 函数含局部变量/多语句，C++11/14 编译报 `body of constexpr function ... not a return-statement`；Linux 建议 GCC 11+ | 手册 二.2、官方示例 `CMAKE_CXX_STANDARD 17` |
+| 18 | **ROS2 单位是 REP 103**：`/joint_states` = rad、`/tcp_pose` = m + rad、`move_linear` 速度 = m/s。**不要**套用 SDK 的 mm / 度 / 混合制 | `02-ROS2/V3.2.0（当前）/src/tl_driver/doc/tl_driver单位对照表.md` |
+| 19 | **ROS2 机型覆盖**：发行版 **14 款**；24 款为开发线，待下个版本发布。`arm_type` 小写无短横（如 `tcb605lv`） | `00-总览/机型总表.md` |
+| 20 | **ROS2 的 SDK 入口在 `tl_driver` 内部**（6001/7000）；用户侧只通过话题 / 服务 / Action 交互。**禁止臆造服务名**：先 grep `src/tl_ros2_interface/` | `02-ROS2/V3.2.0（当前）/src/tl_ros2_interface/` |
+| 21 | **ROS2 与 SDK 同名不同仓**：ROS2 V3.2.0 ≠ 上位机 SDK V3.2.0；升级须两边成对，并与控制器版本对齐 | `00-总览/版本对照表.md` |
 
 ## 安全红线
 
@@ -336,6 +343,7 @@ python scripts/log_issue.py --type doc-and-reality \
 - `references/conventions-units.md` —— 单位、坐标系、模式、向量长度、返回值形态
 - `references/feedback.md` —— 问题台账 SOP（本地留档、脱敏白名单、模板）
 - `scripts/README.md` —— 脚本用法
+- `scripts/selfcheck.sh` —— 一键自检（清单 / 版本 / 一致性 / 坏链）
 - `assets/` —— 最小 C++ / Python 工程模板
 
 
@@ -1176,13 +1184,18 @@ cat 01-上位机/v3.2.0（当前）/03-文档/CHANGELOG.md | head -6
 | `probe_api.py` | 探针：符号/类型/返回值形态；给 `--ip` 时做只读档 | Python 3.10 + SDK |
 | `check_docs_consistency.py` | 头文件 `TL_API` 数 ↔ `.pyi` ↔ 手册条目 与基线对比 | Python 3 |
 | `gen_doc_index.py` | 生成/检索本地文档索引（替代外部文档站） | Python 3 |
-| `check_versions.py` | SKILL 版本 ↔ 版本对照表 ↔ 发行包 ↔ 绑定自报版本 | Python 3 |
+| `check_versions.py` | 技能版 ↔ 对照表 ↔ 发行包 ↔ 绑定 ↔ ROS2 目录/CHANGELOG | Python 3 |
+| `check_links.py` | Markdown 相对链接坏链检查（跳过上游手册） | Python 3 |
+| `selfcheck.sh` | 一键串起：清单 / 版本 / 一致性 / 坏链（可选索引重建） | bash + Python 3 |
 | `log_issue.py` | 写本地问题台账（自动脱敏、不联网） | Python 3 |
 | `baseline.json` | `check_docs_consistency.py` 的基线（自动生成，勿手改） | — |
 
 ## 常用命令
 
 ```bash
+# 0. 改了任何东西之后（最快的一遍）
+bash scripts/selfcheck.sh --root <devkit>
+
 # 1. 第一次用：建立文档索引 + 文档基线
 python3 scripts/gen_doc_index.py --root <devkit> --build
 python3 scripts/check_docs_consistency.py --root <devkit> --write-baseline
@@ -1662,6 +1675,110 @@ if __name__ == "__main__":
 ```
 
 
+<!-- ===== scripts/check_links.py ===== -->
+
+## 文件：scripts/check_links.py
+
+```python
+#!/usr/bin/env python3
+# -*- coding: utf-8 -*-
+"""检查仓库内自建 Markdown 的相对链接是否有效。
+
+跳过：上游发行包、SDK 官方手册（其链接相对上游根目录，不适用于本仓库布局）、
+      以 http/mailto/# 开头的外部或锚点链接、含 <变量> 的占位链接。
+
+用法：
+  python check_links.py [--root <devkit>]
+退出码：0 无坏链；1 有坏链；2 找不到 devkit
+"""
+
+import argparse
+import os
+import re
+import sys
+from urllib.parse import unquote
+
+SKIP_DIRS = {".git", ".tl-devkit", "__pycache__", "node_modules"}
+SKIP_PREFIX = ("tl_sdk-V", "tl_robot_ros2-V")
+SKIP_REL_PARTS = ("02-ROS2/V3.2.0（当前）/src",)
+SKIP_FILES = (
+    "天链机械臂SDK使用说明文档_CPP版.md",
+    "天链机械臂SDK使用说明文档_PY版.md",
+)
+
+LINK = re.compile(r"\]\(([^)\s]+)\)")
+
+
+def find_devkit_root(start):
+    d = os.path.abspath(start)
+    for _ in range(8):
+        if os.path.isdir(os.path.join(d, "01-上位机")):
+            return d
+        parent = os.path.dirname(d)
+        if parent == d:
+            break
+        d = parent
+    return os.path.abspath(os.path.join(os.path.dirname(__file__), "..", "..", ".."))
+
+
+def collect(root):
+    out = []
+    for dp, dns, fns in os.walk(root):
+        dns[:] = [d for d in dns
+                  if d not in SKIP_DIRS and not d.startswith(SKIP_PREFIX)]
+        rel_dir = os.path.relpath(dp, root).replace(os.sep, "/")
+        if any(p in rel_dir for p in SKIP_REL_PARTS):
+            continue
+        for fn in fns:
+            if fn.endswith(".md") and fn not in SKIP_FILES:
+                out.append(os.path.join(dp, fn))
+    return sorted(out)
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--root", default=None)
+    a = ap.parse_args()
+    root = os.path.abspath(a.root or find_devkit_root(__file__))
+    if not os.path.isdir(os.path.join(root, "01-上位机")):
+        print("[FAIL] 找不到 devkit 根（缺 01-上位机/）：%s" % root)
+        return 2
+
+    files = collect(root)
+    broken = []
+    for f in files:
+        try:
+            txt = open(f, encoding="utf-8", errors="replace").read()
+        except OSError:
+            continue
+        for m in LINK.finditer(txt):
+            t = unquote(m.group(1).strip())
+            if t.startswith(("http://", "https://", "mailto:", "#")):
+                continue
+            if "<" in t or ">" in t or t.startswith("{{"):
+                continue
+            t = t.split("#")[0]
+            if not t:
+                continue
+            p = os.path.normpath(os.path.join(os.path.dirname(f), t))
+            if not os.path.exists(p):
+                broken.append((os.path.relpath(f, root), m.group(1)))
+
+    print("[INFO] 检查 %d 个 Markdown 文件" % len(files))
+    if broken:
+        for f, t in broken:
+            print("[FAIL] %s -> %s" % (f, t))
+        print("[FAIL] 坏链 %d 处" % len(broken))
+        return 1
+    print("[PASS] 无坏链")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
+```
+
+
 <!-- ===== scripts/check_versions.py ===== -->
 
 ## 文件：scripts/check_versions.py
@@ -1669,7 +1786,7 @@ if __name__ == "__main__":
 ```python
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""版本三方核对：SKILL.md / 00-总览版本对照表 / 实际绑定。
+"""版本核对：SKILL.md / 版本对照表 / 实际绑定 / ROS2 目录。
 
 用法：
   python check_versions.py --root <devkit>
@@ -1694,17 +1811,20 @@ def read_skill_version(root):
 
 
 def read_table(root):
-    p = os.path.join(root, "00-总览", "版本对照表.txt")
+    p = os.path.join(root, "00-总览", "版本对照表.md")
     if not os.path.exists(p):
         return {}
     txt = open(p, encoding="utf-8", errors="replace").read()
     out = {}
-    m = re.search(r"上位机 SDK\s+(V[0-9.]+)", txt)
+    m = re.search(r"\|\s*上位机 SDK\s*\|\s*\*\*V([0-9.]+)\*\*", txt)
     if m:
-        out["sdk"] = m.group(1).lstrip("V")
-    m = re.search(r"SDK 自报版本\s+(\S+)", txt)
+        out["sdk"] = m.group(1)
+    m = re.search(r"\|\s*SDK 自报版本\s*\|\s*`([^`]+)`", txt)
     if m:
         out["self"] = m.group(1)
+    m = re.search(r"\|\s*ROS2\s*\|\s*\*\*V([0-9.]+)\*\*", txt)
+    if m:
+        out["ros2"] = m.group(1)
     return out
 
 
@@ -1737,6 +1857,25 @@ def read_binding(root):
     return out
 
 
+def read_ros2(root):
+    """取 02-ROS2 下当前版本目录与 CHANGELOG 记录的版本。"""
+    out = {}
+    ds = sorted(glob.glob(os.path.join(root, "02-ROS2", "V*")))
+    if not ds:
+        return out
+    cur = ds[-1]
+    m = re.search(r"V([0-9.]+)", os.path.basename(cur))
+    if m:
+        out["dir"] = m.group(1)
+    ch = os.path.join(cur, "CHANGELOG.md")
+    if os.path.exists(ch):
+        txt = open(ch, encoding="utf-8", errors="replace").read()
+        m = re.search(r"##\s*\[([0-9]+\.[0-9]+\.[0-9]+)\]", txt)
+        if m:
+            out["changelog"] = m.group(1)
+    return out
+
+
 def find_devkit_root():
     """从脚本位置向上找含 01-上位机/ 的目录（兼容零安装位）。"""
     d = os.path.dirname(os.path.abspath(__file__))
@@ -1759,13 +1898,17 @@ def main():
     skill = read_skill_version(root)
     table = read_table(root)
     bind = read_binding(root)
+    ros2 = read_ros2(root)
 
     print("== 版本信息 ==")
     print("技能版本        :", skill or "<读不到>")
     print("对照表 SDK      :", table.get("sdk") or "<读不到>")
     print("对照表自报版本  :", table.get("self") or "<读不到>")
+    print("对照表 ROS2     :", table.get("ros2") or "<无>")
     print("发行包目录版本  :", bind.get("release_dir") or "<无 tl_sdk-V*>")
     print("绑定自报版本    :", bind.get("binding") or bind.get("binding_error") or "<无>")
+    print("ROS2 目录版本   :", ros2.get("dir") or "<无 02-ROS2/V*>")
+    print("ROS2 CHANGELOG  :", ros2.get("changelog") or "<无>")
 
     fails = []
     if not skill:
@@ -1777,6 +1920,13 @@ def main():
     b = bind.get("binding") or ""
     if b and table.get("sdk") and not b.lstrip("V").startswith(table["sdk"]):
         fails.append("绑定版本(%s) 与对照表 SDK(%s) 不匹配" % (b, table["sdk"]))
+    if table.get("ros2") and ros2.get("dir") and table["ros2"] != ros2["dir"]:
+        fails.append("对照表 ROS2(%s) != 02-ROS2 目录(%s)"
+                     % (table["ros2"], ros2["dir"]))
+    if ros2.get("dir") and ros2.get("changelog") and \
+            ros2["dir"] != ros2["changelog"]:
+        fails.append("ROS2 目录(%s) != 其 CHANGELOG(%s)"
+                     % (ros2["dir"], ros2["changelog"]))
 
     print("\n== 结论 ==")
     if fails:
@@ -2248,4 +2398,86 @@ def main():
 
 if __name__ == "__main__":
     sys.exit(main())
+```
+
+
+<!-- ===== scripts/selfcheck.sh ===== -->
+
+## 文件：scripts/selfcheck.sh
+
+```bash
+#!/usr/bin/env bash
+# 一键自检（本技能 + 本 devkit 的文本类一致性）
+#
+# 检查项：
+#   1. 技能包清单与零安装位一致（gen_manifest.py --check）
+#   2. 版本三方核对（01-上位机 / 02-ROS2 / 版本对照表）
+#   3. 头文件 ↔ pyi ↔ 手册 计数与基线一致
+#   4. Markdown 相对链接无坏链
+#   5. 文档索引可重建（默认跳过，--with-index 开启）
+#
+# 用法：
+#   bash selfcheck.sh [--root <devkit>] [--with-index]
+# 退出码：0 全通过；1 有失败
+
+set -u
+
+ROOT=""
+WITH_INDEX=0
+while [ $# -gt 0 ]; do
+  case "$1" in
+    --root) ROOT="$2"; shift 2 ;;
+    --with-index) WITH_INDEX=1; shift ;;
+    -h|--help) sed -n '2,16p' "$0"; exit 0 ;;
+    *) echo "未知参数: $1"; exit 1 ;;
+  esac
+done
+
+if [ -z "$ROOT" ]; then
+  d="$(cd "$(dirname "$0")" && pwd)"
+  while [ "$d" != "/" ] && [ ! -d "$d/01-上位机" ]; do d="$(dirname "$d")"; done
+  if [ -d "$d/01-上位机" ]; then ROOT="$d"; else ROOT="$(cd "$(dirname "$0")/../../.." && pwd)"; fi
+fi
+ROOT="$(cd "$ROOT" && pwd)"
+
+PY=""
+for c in python3.10 python3; do
+  if command -v "$c" >/dev/null 2>&1; then
+    v="$("$c" -c 'import sys;print("%d.%d"%sys.version_info[:2])' 2>/dev/null)"
+    if [ "$v" = "3.10" ]; then PY="$c"; break; fi
+    [ -z "$PY" ] && PY="$c"
+  fi
+done
+if [ -z "$PY" ]; then echo "[FAIL] 找不到 python3"; exit 1; fi
+
+SCRIPTS="$(cd "$(dirname "$0")" && pwd)"
+KIT="$ROOT/03-SKILL技能包"
+FAILS=0
+
+run() {
+  local name="$1"; shift
+  echo
+  echo "== $name =="
+  if "$@"; then :; else echo "[FAIL] $name"; FAILS=$((FAILS+1)); fi
+}
+
+if [ -f "$KIT/_维护/gen_manifest.py" ]; then
+  run "技能包清单" "$PY" "$KIT/_维护/gen_manifest.py" --check
+else
+  echo "[INFO] 未找到 gen_manifest.py（独立使用技能包时跳过清单核对）"
+fi
+
+run "版本核对" "$PY" "$SCRIPTS/check_versions.py" --root "$ROOT"
+run "文档一致性" "$PY" "$SCRIPTS/check_docs_consistency.py" --root "$ROOT"
+run "坏链检查" "$PY" "$SCRIPTS/check_links.py" --root "$ROOT"
+
+if [ "$WITH_INDEX" -eq 1 ]; then
+  run "文档索引重建" "$PY" "$SCRIPTS/gen_doc_index.py" --root "$ROOT" --build
+fi
+
+echo
+echo "===== 汇总 ====="
+if [ "$FAILS" -eq 0 ]; then echo "[PASS] 自检全部通过"; exit 0; fi
+echo "[FAIL] $FAILS 项失败"
+exit 1
 ```
