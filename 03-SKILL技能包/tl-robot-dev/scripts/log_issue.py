@@ -91,7 +91,7 @@ def main():
     if not os.path.exists(path) or os.path.getsize(path) == 0:
         block.append("# 问题台账\n")
         block.append("> 本地留档，不上传。模板与纪律见 "
-                     "`03-SKILL技能包/tl-sdk-dev/references/feedback.md`。\n")
+                     "`03-SKILL技能包/tl-robot-dev/references/feedback.md`。\n")
     block.append("## %s · %s · %s\n" % (ts, a.type, TYPES[a.type]))
     for k, v in (("位置", a.where), ("版本", a.version), ("机型", a.model),
                  ("环境", a.os), ("期望", a.expect), ("实际", a.actual),

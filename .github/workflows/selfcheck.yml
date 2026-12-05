@@ -19,11 +19,11 @@ jobs:
 
       - name: 脚本语法
         run: |
-          python -m py_compile 03-SKILL技能包/tl-sdk-dev/scripts/*.py
+          python -m py_compile 03-SKILL技能包/tl-robot-dev/scripts/*.py
           python -m py_compile 03-SKILL技能包/_维护/*.py
 
       - name: 一键自检
-        run: bash "03-SKILL技能包/tl-sdk-dev/scripts/selfcheck.sh"
+        run: bash "03-SKILL技能包/tl-robot-dev/scripts/selfcheck.sh"
 
       - name: 金标准问答（详细）
         run: python "03-SKILL技能包/_维护/run_evals.py" --verbose

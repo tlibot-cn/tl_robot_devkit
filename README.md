@@ -24,8 +24,8 @@
 | `00-总览/` | 导览、版本对照表、机型总表、更新日志 | ✅ |
 | `01-上位机/` | SDK V3.2.0：头文件、三平台库、文档、示例 | ✅ 当前版本 |
 | `02-ROS2/` | ROS2 功能包 V3.2.0（10 个包，14 款机型） | ✅ 源码已收录 |
-| `03-SKILL技能包/` | 面向 AI 助手的技能包（`tl-sdk-dev/`）+ 分发物料 | ✅ |
-| `.agents/skills/tl-sdk-dev/` | 技能本体「零安装位」（与 `03-SKILL技能包/tl-sdk-dev/` **同源同内容**） | ✅ |
+| `03-SKILL技能包/` | 面向 AI 助手的技能包（`tl-robot-dev/`）+ 分发物料 | ✅ |
+| `.agents/skills/tl-robot-dev/` | 技能本体「零安装位」（与 `03-SKILL技能包/tl-robot-dev/` **同源同内容**） | ✅ |
 
 版本目录统一为四段式：`01-头文件` → `02-库文件` → `03-文档` → `04-示例`。
 
@@ -73,12 +73,12 @@ git sparse-checkout set 00-总览 01-上位机 03-SKILL技能包 .agents
 ```
 
 > 稀疏检出后 `02-ROS2/` 不存在，`selfcheck.sh` 会提示“无 02-ROS2/V*”（属预期，不报错）。
-> 只要技能包本身时，可直接用 `03-SKILL技能包/tl-sdk-dev.tar.gz` 或单文件版。
+> 只要技能包本身时，可直接用 `03-SKILL技能包/tl-robot-dev.tar.gz` 或单文件版。
 
 ## 用 AI 助手开发
 
-- 技能本体：`03-SKILL技能包/tl-sdk-dev/`（`SKILL.md` + `references/` + `scripts/` + `assets/`）
-- 零安装：clone 后由 Cursor / Kilo Code / OpenHands / CodeBuddy 等自动识别 `.agents/skills/tl-sdk-dev/`
+- 技能本体：`03-SKILL技能包/tl-robot-dev/`（`SKILL.md` + `references/` + `scripts/` + `assets/`）
+- 零安装：clone 后由 Cursor / Kilo Code / OpenHands / CodeBuddy 等自动识别 `.agents/skills/tl-robot-dev/`
 - 不支持技能的平台：把 `03-SKILL技能包/AGENTS.md` 复制到自己项目根目录
 - 取包与校验：`03-SKILL技能包/安装与取包.md`、`文件清单与校验值.md`
 
@@ -86,7 +86,7 @@ git sparse-checkout set 00-总览 01-上位机 03-SKILL技能包 .agents
 
 - **V3.2.0 与旧版 NRC SDK（2.x）不可混用**：两代 API 命名（`tl_*` vs `nrc_*`）、Python 绑定
   （nanobind vs SWIG）、返回值形态都不同。本 devkit **不收录旧版**；识别方法见
-  `03-SKILL技能包/tl-sdk-dev/references/version-triage.md`。
+  `03-SKILL技能包/tl-robot-dev/references/version-triage.md`。
 - **运动指令必须在示教模式（mode 0）下执行**；`robot_movej` / `robot_movel` 是非阻塞的，需自行等到位。
 - **上电分两步**（`set_servo_state(1)` → 500ms → `set_servo_poweron`），上电或切模式后建议等 **2s**
   再发运动指令。

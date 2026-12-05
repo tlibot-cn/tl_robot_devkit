@@ -1,7 +1,7 @@
-# 天链（TL）技能包 · 单文件版（v0.1.6）
+# 天链（TL）技能包 · 单文件版（v0.1.7）
 
 > 由 `_维护/gen_manifest.py` 自动生成，勿手改。
-> 规范版本在 `tl-sdk-dev/`；本文件仅用于「一次读完」。
+> 规范版本在 `tl-robot-dev/`；本文件仅用于「一次读完」。
 
 ## 目录
 
@@ -37,9 +37,9 @@
 ## 文件：SKILL.md
 
 ---
-name: tl-sdk-dev
-description: "做天链（TL）TCB 系列协作机械臂上位机二次开发与联调排障时用：先用版本分诊确认 SDK/控制器代际，再按流程定位资料、生成代码、三级验证；连不上/上电失败/servo 无响应走排障入口。"
-version: 0.1.6
+name: tl-robot-dev
+description: "做天链（TL）TCB 系列协作机械臂二次开发与联调排障时用（上位机 SDK 为主，含 ROS2 基础事实）：先版本分诊确认代际，再定位资料、生成代码、三级验证；连不上/上电失败/servo 无响应走排障入口。"
+version: 0.1.7
 author: tlibot
 platforms: [linux, windows]
 tags: [tianlian, tl, tcb, robot, sdk, 二次开发, python, cpp, devkit, agent, skill]
@@ -333,7 +333,7 @@ python scripts/log_issue.py --type doc-and-reality \
 - 流程部分基本稳定；**会变的东西集中在** `references/doc-map.md` 与 `references/version-triage.md`
 - 官方发布新版后：更新 `doc-map.md` 的路径与版本、`version-triage.md` 的对应关系，
   **不要**往本文件补接口名/参数/版本号（唯一例外是《硬约束速查》，且必须带核对日期与出处）
-- 同源两份：`03-SKILL技能包/tl-sdk-dev/` 与 `.agents/skills/tl-sdk-dev/` —— 改完同步，
+- 同源两份：`03-SKILL技能包/tl-robot-dev/` 与 `.agents/skills/tl-robot-dev/` —— 改完同步，
   并重新生成 `文件清单与校验值.md` 与单文件版（脚本：`03-SKILL技能包/_维护/gen_manifest.py`）
 - 真机实测结论一律写进 `references/pitfalls.md`，标注日期、版本与机型
 
@@ -679,7 +679,7 @@ SDK 提供本地换算工具（纯算术，可在常量表达式里用）：
 │       └── 04-示例/                   cpp/（35）· py/（31）
 ├── 02-ROS2/                           ROS2 V3.2.0 源码（14 款机型）
 ├── 03-SKILL技能包/                    技能本体 + 分发物料
-└── .agents/skills/tl-sdk-dev/         零安装位（与技能本体同源）
+└── .agents/skills/tl-robot-dev/         零安装位（与技能本体同源）
 ```
 
 ## 二、权威顺序（冲突时照这个判）
@@ -761,10 +761,10 @@ SDK 提供本地换算工具（纯算术，可在常量表达式里用）：
 
 ## 七、与技能分发的关系
 
-- 技能本体：`03-SKILL技能包/tl-sdk-dev/`（规范路径）
-- 零安装位：`.agents/skills/tl-sdk-dev/`（**同源、内容一致**）
+- 技能本体：`03-SKILL技能包/tl-robot-dev/`（规范路径）
+- 零安装位：`.agents/skills/tl-robot-dev/`（**同源、内容一致**）
 - 取全判据：`03-SKILL技能包/文件清单与校验值.md` 的**文件数 + 字节数 + 校验值**三项
-- 只想读不想装：`03-SKILL技能包/tl-sdk-dev-单文件版.md`
+- 只想读不想装：`03-SKILL技能包/tl-robot-dev-单文件版.md`
 
 
 <!-- ===== references/feedback.md ===== -->
@@ -1957,7 +1957,7 @@ import sys
 
 
 def read_skill_version(root):
-    p = os.path.join(root, "03-SKILL技能包", "tl-sdk-dev", "SKILL.md")
+    p = os.path.join(root, "03-SKILL技能包", "tl-robot-dev", "SKILL.md")
     if not os.path.exists(p):
         return None
     with open(p, encoding="utf-8", errors="replace") as fh:
@@ -2360,7 +2360,7 @@ def main():
     if not os.path.exists(path) or os.path.getsize(path) == 0:
         block.append("# 问题台账\n")
         block.append("> 本地留档，不上传。模板与纪律见 "
-                     "`03-SKILL技能包/tl-sdk-dev/references/feedback.md`。\n")
+                     "`03-SKILL技能包/tl-robot-dev/references/feedback.md`。\n")
     block.append("## %s · %s · %s\n" % (ts, a.type, TYPES[a.type]))
     for k, v in (("位置", a.where), ("版本", a.version), ("机型", a.model),
                  ("环境", a.os), ("期望", a.expect), ("实际", a.actual),

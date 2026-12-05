@@ -16,7 +16,7 @@
 │       └── 04-示例/                   cpp/（35）· py/（31）
 ├── 02-ROS2/                           ROS2 V3.2.0 源码（14 款机型）
 ├── 03-SKILL技能包/                    技能本体 + 分发物料
-└── .agents/skills/tl-sdk-dev/         零安装位（与技能本体同源）
+└── .agents/skills/tl-robot-dev/         零安装位（与技能本体同源）
 ```
 
 ## 二、权威顺序（冲突时照这个判）
@@ -98,7 +98,7 @@
 
 ## 七、与技能分发的关系
 
-- 技能本体：`03-SKILL技能包/tl-sdk-dev/`（规范路径）
-- 零安装位：`.agents/skills/tl-sdk-dev/`（**同源、内容一致**）
+- 技能本体：`03-SKILL技能包/tl-robot-dev/`（规范路径）
+- 零安装位：`.agents/skills/tl-robot-dev/`（**同源、内容一致**）
 - 取全判据：`03-SKILL技能包/文件清单与校验值.md` 的**文件数 + 字节数 + 校验值**三项
-- 只想读不想装：`03-SKILL技能包/tl-sdk-dev-单文件版.md`
+- 只想读不想装：`03-SKILL技能包/tl-robot-dev-单文件版.md`

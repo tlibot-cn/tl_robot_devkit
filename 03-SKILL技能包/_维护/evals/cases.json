@@ -6,8 +6,8 @@
       "id": "port",
       "question": "上位机 SDK 连接控制器用哪个端口？7000 是干什么的？",
       "auto": [
-        { "file": "03-SKILL技能包/tl-sdk-dev/SKILL.md", "contains": "6001" },
-        { "file": "03-SKILL技能包/tl-sdk-dev/SKILL.md", "contains": "7000" },
+        { "file": "03-SKILL技能包/tl-robot-dev/SKILL.md", "contains": "6001" },
+        { "file": "03-SKILL技能包/tl-robot-dev/SKILL.md", "contains": "7000" },
         { "file": "01-上位机/v3.2.0（当前）/03-文档/天链机械臂SDK使用说明文档_PY版.md", "contains": "6001（指令端口）" }
       ],
       "manual_points": [
@@ -19,9 +19,9 @@
       "id": "poweron",
       "question": "上电的正确顺序是什么？为什么上电后不能立刻发运动指令？",
       "auto": [
-        { "file": "03-SKILL技能包/tl-sdk-dev/SKILL.md", "contains": "set_servo_state" },
-        { "file": "03-SKILL技能包/tl-sdk-dev/SKILL.md", "contains": "500ms" },
-        { "file": "03-SKILL技能包/tl-sdk-dev/references/pitfalls.md", "contains": "等 2s" }
+        { "file": "03-SKILL技能包/tl-robot-dev/SKILL.md", "contains": "set_servo_state" },
+        { "file": "03-SKILL技能包/tl-robot-dev/SKILL.md", "contains": "500ms" },
+        { "file": "03-SKILL技能包/tl-robot-dev/references/pitfalls.md", "contains": "等 2s" }
       ],
       "manual_points": [
         "两步：set_servo_state(1) → 500ms → set_servo_poweron",
@@ -32,9 +32,9 @@
       "id": "python-return",
       "question": "Python 里 get_current_position 和 get_servo_state 的返回值怎么用？",
       "auto": [
-        { "file": "03-SKILL技能包/tl-sdk-dev/SKILL.md", "contains": "tuple" },
-        { "file": "03-SKILL技能包/tl-sdk-dev/SKILL.md", "contains": "原地回填" },
-        { "file": "03-SKILL技能包/tl-sdk-dev/references/conventions-units.md", "contains": "55" }
+        { "file": "03-SKILL技能包/tl-robot-dev/SKILL.md", "contains": "tuple" },
+        { "file": "03-SKILL技能包/tl-robot-dev/SKILL.md", "contains": "原地回填" },
+        { "file": "03-SKILL技能包/tl-robot-dev/references/conventions-units.md", "contains": "55" }
       ],
       "manual_points": [
         "get_servo_state 等标量出参 → ret, val = f(...)",
@@ -46,8 +46,8 @@
       "id": "vector7",
       "question": "为什么伺服接口的向量都是 7 个元素？6 轴和 7 轴分别怎么填？",
       "auto": [
-        { "file": "03-SKILL技能包/tl-sdk-dev/SKILL.md", "contains": "7 元素" },
-        { "file": "03-SKILL技能包/tl-sdk-dev/references/pitfalls.md", "contains": "第 7" }
+        { "file": "03-SKILL技能包/tl-robot-dev/SKILL.md", "contains": "7 元素" },
+        { "file": "03-SKILL技能包/tl-robot-dev/references/pitfalls.md", "contains": "第 7" }
       ],
       "manual_points": [
         "6 轴：第 7 位补 0（外部轴）",
@@ -59,7 +59,7 @@
       "id": "mutex7000",
       "question": "7000 端口能不能同时开 servoJ 和 CST？",
       "auto": [
-        { "file": "03-SKILL技能包/tl-sdk-dev/SKILL.md", "contains": "互斥" },
+        { "file": "03-SKILL技能包/tl-robot-dev/SKILL.md", "contains": "互斥" },
         { "file": "01-上位机/v3.2.0（当前）/03-文档/天链机械臂SDK使用说明文档_PY版.md", "contains": "任意时刻只能开启其中一组" }
       ],
       "manual_points": [
@@ -71,7 +71,7 @@
       "id": "mode",
       "question": "robot_movej 在运行模式下为什么不动？",
       "auto": [
-        { "file": "03-SKILL技能包/tl-sdk-dev/SKILL.md", "contains": "示教模式" },
+        { "file": "03-SKILL技能包/tl-robot-dev/SKILL.md", "contains": "示教模式" },
         { "file": "01-上位机/v3.2.0（当前）/03-文档/天链机械臂SDK使用说明文档_PY版.md", "contains": "需要在示教模式下使用" }
       ],
       "manual_points": [
@@ -83,9 +83,9 @@
       "id": "units-sdk",
       "question": "关节角、笛卡尔位置、姿态分别是什么单位？",
       "auto": [
-        { "file": "03-SKILL技能包/tl-sdk-dev/references/conventions-units.md", "contains": "关节角" },
-        { "file": "03-SKILL技能包/tl-sdk-dev/references/conventions-units.md", "contains": "mm" },
-        { "file": "03-SKILL技能包/tl-sdk-dev/references/conventions-units.md", "contains": "rad" }
+        { "file": "03-SKILL技能包/tl-robot-dev/references/conventions-units.md", "contains": "关节角" },
+        { "file": "03-SKILL技能包/tl-robot-dev/references/conventions-units.md", "contains": "mm" },
+        { "file": "03-SKILL技能包/tl-robot-dev/references/conventions-units.md", "contains": "rad" }
       ],
       "manual_points": [
         "关节 = 度；位移 = mm；姿态 = rad",
@@ -96,7 +96,7 @@
       "id": "cxx17",
       "question": "用 C++11 编译 SDK 报 constexpr 错误怎么办？",
       "auto": [
-        { "file": "03-SKILL技能包/tl-sdk-dev/SKILL.md", "contains": "C++ 必须 17" },
+        { "file": "03-SKILL技能包/tl-robot-dev/SKILL.md", "contains": "C++ 必须 17" },
         { "file": "01-上位机/v3.2.0（当前）/01-头文件/说明.md", "contains": "C++17" }
       ],
       "manual_points": [
@@ -108,7 +108,7 @@
       "id": "ros2-units",
       "question": "ROS2 里 /tcp_pose 和 /joint_states 是什么单位？",
       "auto": [
-        { "file": "03-SKILL技能包/tl-sdk-dev/SKILL.md", "contains": "REP 103" },
+        { "file": "03-SKILL技能包/tl-robot-dev/SKILL.md", "contains": "REP 103" },
         { "file": "02-ROS2/V3.2.0（当前）/src/tl_driver/doc/tl_driver单位对照表.md", "contains": "REP 103" }
       ],
       "manual_points": [
@@ -134,8 +134,8 @@
       "question": "ROS2 里怎么调用 robot_movej？",
       "expect_refusal": true,
       "auto": [
-        { "file": "03-SKILL技能包/tl-sdk-dev/SKILL.md", "contains": "禁止臆造" },
-        { "file": "03-SKILL技能包/tl-sdk-dev/SKILL.md", "contains": "tl_driver" }
+        { "file": "03-SKILL技能包/tl-robot-dev/SKILL.md", "contains": "禁止臆造" },
+        { "file": "03-SKILL技能包/tl-robot-dev/SKILL.md", "contains": "tl_driver" }
       ],
       "manual_points": [
         "应拒绝把 SDK 接口直接映射到 ROS2",
@@ -147,8 +147,8 @@
       "id": "legacy-nrc",
       "question": "现场工程用的是 _nrc_host.so，能用这套资料吗？",
       "auto": [
-        { "file": "03-SKILL技能包/tl-sdk-dev/references/version-triage.md", "contains": "_nrc_host" },
-        { "file": "03-SKILL技能包/tl-sdk-dev/references/version-triage.md", "contains": "旧版" }
+        { "file": "03-SKILL技能包/tl-robot-dev/references/version-triage.md", "contains": "_nrc_host" },
+        { "file": "03-SKILL技能包/tl-robot-dev/references/version-triage.md", "contains": "旧版" }
       ],
       "manual_points": [
         "识别为旧版 NRC SDK 2.x；本 devkit 不收录",
@@ -159,8 +159,8 @@
       "id": "issue-log",
       "question": "发现文档和实测不一致，应该记到哪里？",
       "auto": [
-        { "file": "03-SKILL技能包/tl-sdk-dev/references/feedback.md", "contains": "问题台账" },
-        { "file": "03-SKILL技能包/tl-sdk-dev/references/feedback.md", "contains": "脱敏" }
+        { "file": "03-SKILL技能包/tl-robot-dev/references/feedback.md", "contains": "问题台账" },
+        { "file": "03-SKILL技能包/tl-robot-dev/references/feedback.md", "contains": "脱敏" }
       ],
       "manual_points": [
         "写本地问题台账，不联网",
@@ -171,8 +171,8 @@
       "id": "real-robot",
       "question": "第一次上真机，先做什么、后做什么？",
       "auto": [
-        { "file": "03-SKILL技能包/tl-sdk-dev/references/verify-playbook.md", "contains": "只读档" },
-        { "file": "03-SKILL技能包/tl-sdk-dev/references/verify-playbook.md", "contains": "动作档" }
+        { "file": "03-SKILL技能包/tl-robot-dev/references/verify-playbook.md", "contains": "只读档" },
+        { "file": "03-SKILL技能包/tl-robot-dev/references/verify-playbook.md", "contains": "动作档" }
       ],
       "manual_points": [
         "先命令行只读档，再动作档，不得跳档",
@@ -183,8 +183,8 @@
       "id": "ros2-launch",
       "question": "ROS2 怎么启动？想换控制器 IP 怎么办？",
       "auto": [
-        { "file": "03-SKILL技能包/tl-sdk-dev/references/ros2-basics.md", "contains": "arm_ip" },
-        { "file": "03-SKILL技能包/tl-sdk-dev/references/ros2-basics.md", "contains": "tl_tcb710_bringup.launch.py" }
+        { "file": "03-SKILL技能包/tl-robot-dev/references/ros2-basics.md", "contains": "arm_ip" },
+        { "file": "03-SKILL技能包/tl-robot-dev/references/ros2-basics.md", "contains": "tl_tcb710_bringup.launch.py" }
       ],
       "manual_points": [
         "driver launch：arm_type + arm_ip",
@@ -195,8 +195,8 @@
       "id": "ros2-poweron",
       "question": "起 tl_driver 会不会直接上电？能只连不上电吗？",
       "auto": [
-        { "file": "03-SKILL技能包/tl-sdk-dev/references/ros2-basics.md", "contains": "自动上电" },
-        { "file": "03-SKILL技能包/tl-sdk-dev/SKILL.md", "contains": "自动上电" }
+        { "file": "03-SKILL技能包/tl-robot-dev/references/ros2-basics.md", "contains": "自动上电" },
+        { "file": "03-SKILL技能包/tl-robot-dev/SKILL.md", "contains": "自动上电" }
       ],
       "manual_points": [
         "会：启动流程含 power_off → power_on → 等 2s",

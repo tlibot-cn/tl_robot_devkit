@@ -15,7 +15,7 @@ import sys
 
 
 def read_skill_version(root):
-    p = os.path.join(root, "03-SKILL技能包", "tl-sdk-dev", "SKILL.md")
+    p = os.path.join(root, "03-SKILL技能包", "tl-robot-dev", "SKILL.md")
     if not os.path.exists(p):
         return None
     with open(p, encoding="utf-8", errors="replace") as fh:

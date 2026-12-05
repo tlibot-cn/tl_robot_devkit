@@ -1,6 +1,6 @@
 # _维护 —— 本仓库内部工具（不随技能包分发）
 
-这里的文件只在 devkit 仓库里用，**不会**进入 `tl-sdk-dev/`，也不在客户拿到的技能包里。
+这里的文件只在 devkit 仓库里用，**不会**进入 `tl-robot-dev/`，也不在客户拿到的技能包里。
 
 ## gen_manifest.py
 
@@ -9,14 +9,14 @@
 ```bash
 python3 gen_manifest.py --check   # 核对：清单 ↔ 磁盘 ↔ 零安装位
 python3 gen_manifest.py --pack    # 重新生成 清单/单文件版/tar.gz，并核对
-python3 gen_manifest.py --sync    # 把 tl-sdk-dev/ 同步到 .agents/skills/
+python3 gen_manifest.py --sync    # 把 tl-robot-dev/ 同步到 .agents/skills/
 ```
 
 改动技能文件后的标准动作：
 
 ```bash
 python3 gen_manifest.py --sync --pack
-python3 ../tl-sdk-dev/scripts/gen_doc_index.py --build   # 索引要最后建，否则会被判过期
+python3 ../tl-robot-dev/scripts/gen_doc_index.py --build   # 索引要最后建，否则会被判过期
 ```
 
 > `--pack` 会重写单文件版，而单文件版本身也在索引范围内；所以**索引必须最后重建**，
@@ -54,7 +54,7 @@ python3 run_evals.py --verbose  # 逐条 PASS
 
 ## 与 selfcheck 的关系
 
-`03-SKILL技能包/tl-sdk-dev/scripts/selfcheck.sh` 会自动调用：
+`03-SKILL技能包/tl-robot-dev/scripts/selfcheck.sh` 会自动调用：
 
 - `gen_manifest.py --check`（若存在）
 - `run_evals.py`（若存在）

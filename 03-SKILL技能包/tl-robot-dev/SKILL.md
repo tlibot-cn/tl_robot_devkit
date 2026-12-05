@@ -1,7 +1,7 @@
 ---
-name: tl-sdk-dev
-description: "做天链（TL）TCB 系列协作机械臂上位机二次开发与联调排障时用：先用版本分诊确认 SDK/控制器代际，再按流程定位资料、生成代码、三级验证；连不上/上电失败/servo 无响应走排障入口。"
-version: 0.1.6
+name: tl-robot-dev
+description: "做天链（TL）TCB 系列协作机械臂二次开发与联调排障时用（上位机 SDK 为主，含 ROS2 基础事实）：先版本分诊确认代际，再定位资料、生成代码、三级验证；连不上/上电失败/servo 无响应走排障入口。"
+version: 0.1.7
 author: tlibot
 platforms: [linux, windows]
 tags: [tianlian, tl, tcb, robot, sdk, 二次开发, python, cpp, devkit, agent, skill]
@@ -295,7 +295,7 @@ python scripts/log_issue.py --type doc-and-reality \
 - 流程部分基本稳定；**会变的东西集中在** `references/doc-map.md` 与 `references/version-triage.md`
 - 官方发布新版后：更新 `doc-map.md` 的路径与版本、`version-triage.md` 的对应关系，
   **不要**往本文件补接口名/参数/版本号（唯一例外是《硬约束速查》，且必须带核对日期与出处）
-- 同源两份：`03-SKILL技能包/tl-sdk-dev/` 与 `.agents/skills/tl-sdk-dev/` —— 改完同步，
+- 同源两份：`03-SKILL技能包/tl-robot-dev/` 与 `.agents/skills/tl-robot-dev/` —— 改完同步，
   并重新生成 `文件清单与校验值.md` 与单文件版（脚本：`03-SKILL技能包/_维护/gen_manifest.py`）
 - 真机实测结论一律写进 `references/pitfalls.md`，标注日期、版本与机型
 

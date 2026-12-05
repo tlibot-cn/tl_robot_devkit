@@ -8,8 +8,8 @@
   python3 gen_manifest.py --sync      # 把规范目录同步到零安装位
 
 约定：
-- 规范路径：03-SKILL技能包/tl-sdk-dev/
-- 零安装位：.agents/skills/tl-sdk-dev/（必须与规范路径逐文件一致）
+- 规范路径：03-SKILL技能包/tl-robot-dev/
+- 零安装位：.agents/skills/tl-robot-dev/（必须与规范路径逐文件一致）
 """
 
 import argparse
@@ -23,11 +23,11 @@ import tarfile
 HERE = os.path.dirname(os.path.abspath(__file__))
 PKG = os.path.dirname(HERE)                    # 03-SKILL技能包
 ROOT = os.path.dirname(PKG)                    # devkit 根
-SKILL = os.path.join(PKG, "tl-sdk-dev")
-ZERO = os.path.join(ROOT, ".agents", "skills", "tl-sdk-dev")
+SKILL = os.path.join(PKG, "tl-robot-dev")
+ZERO = os.path.join(ROOT, ".agents", "skills", "tl-robot-dev")
 MANIFEST = os.path.join(PKG, "文件清单与校验值.md")
-SINGLE = os.path.join(PKG, "tl-sdk-dev-单文件版.md")
-TARBALL = os.path.join(PKG, "tl-sdk-dev.tar.gz")
+SINGLE = os.path.join(PKG, "tl-robot-dev-单文件版.md")
+TARBALL = os.path.join(PKG, "tl-robot-dev.tar.gz")
 
 PURPOSE = {
     "SKILL.md": "技能主文件：九步流程、排障入口、返回码、硬约束速查（先读这个）",
@@ -92,11 +92,11 @@ def gen_manifest():
         rows.append((rel, n, d, PURPOSE.get(rel, "—")))
 
     lines = []
-    lines.append("# 天链（TL）技能包（tl-sdk-dev）文件清单与校验值")
+    lines.append("# 天链（TL）技能包（tl-robot-dev）文件清单与校验值")
     lines.append("")
     lines.append("- 技能版本：**v%s**（取自 `SKILL.md` 的 `version:` 字段）" % ver)
-    lines.append("- 规范路径：`03-SKILL技能包/tl-sdk-dev/`")
-    lines.append("- 零安装位：`.agents/skills/tl-sdk-dev/`（同源同内容，校验值对两份都成立）")
+    lines.append("- 规范路径：`03-SKILL技能包/tl-robot-dev/`")
+    lines.append("- 零安装位：`.agents/skills/tl-robot-dev/`（同源同内容，校验值对两份都成立）")
     lines.append("- 生成脚本：`03-SKILL技能包/_维护/gen_manifest.py`（自动生成，勿手改）")
     lines.append("")
     lines.append("| 文件 | 字节数 | SHA256前12 | 用途 |")
@@ -112,8 +112,8 @@ def gen_manifest():
     lines.append("")
     if os.path.exists(TARBALL):
         d, n = digest(TARBALL)
-        lines.append("- `tl-sdk-dev.tar.gz`：%d 字节，SHA256前12=`%s`（解包即得 `tl-sdk-dev/`）" % (n, d))
-    lines.append("- `tl-sdk-dev-单文件版.md`：全部内容合并（只想读不想装时用）")
+        lines.append("- `tl-robot-dev.tar.gz`：%d 字节，SHA256前12=`%s`（解包即得 `tl-robot-dev/`）" % (n, d))
+    lines.append("- `tl-robot-dev-单文件版.md`：全部内容合并（只想读不想装时用）")
     with open(MANIFEST, "w", encoding="utf-8") as fh:
         fh.write("\n".join(lines) + "\n")
     print("[PASS] 清单 -> %s（%d 文件）" % (MANIFEST, len(rows)))
@@ -125,7 +125,7 @@ def gen_single(rows):
     out = io.StringIO()
     out.write("# 天链（TL）技能包 · 单文件版（v%s）\n\n" % ver)
     out.write("> 由 `_维护/gen_manifest.py` 自动生成，勿手改。\n")
-    out.write("> 规范版本在 `tl-sdk-dev/`；本文件仅用于「一次读完」。\n\n")
+    out.write("> 规范版本在 `tl-robot-dev/`；本文件仅用于「一次读完」。\n\n")
     out.write("## 目录\n\n")
     for rel, _, _, use in rows:
         out.write("- `%s` — %s\n" % (rel, use))
@@ -148,7 +148,7 @@ def gen_single(rows):
 
 def pack():
     with tarfile.open(TARBALL, "w:gz") as tf:
-        tf.add(SKILL, arcname="tl-sdk-dev",
+        tf.add(SKILL, arcname="tl-robot-dev",
                filter=lambda ti: None if "__pycache__" in ti.name else ti)
     d, n = digest(TARBALL)
     print("[PASS] 打包 -> %s（%d 字节，%s）" % (TARBALL, n, d))
