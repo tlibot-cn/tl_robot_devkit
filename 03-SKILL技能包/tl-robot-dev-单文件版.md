@@ -1,4 +1,4 @@
-# 天链（TL）技能包 · 单文件版（v0.1.9）
+# 天链（TL）技能包 · 单文件版（v0.1.10）
 
 > 由 `_维护/gen_manifest.py` 自动生成，勿手改。
 > 规范版本在 `tl-robot-dev/`；本文件仅用于「一次读完」。
@@ -39,7 +39,7 @@
 ---
 name: tl-robot-dev
 description: "做天链（TL）TCB 系列协作机械臂二次开发与联调排障时用（上位机 SDK 为主，含 ROS2 基础事实）：先版本分诊确认代际，再定位资料、生成代码、三级验证；连不上/上电失败/servo 无响应走排障入口。"
-version: 0.1.9
+version: 0.1.10
 author: tlibot
 platforms: [linux, windows]
 tags: [tianlian, tl, tcb, robot, sdk, 二次开发, python, cpp, devkit, agent, skill]
@@ -79,7 +79,7 @@ print(tl.get_library_version())
 # 形如 V3.2.0-0-g99a5905-20261124(Base:2.0.4-20261120-1089a34)
 ```
 
-- 前半段 = TL SDK 版本（应与 `00-总览/版本对照表.txt` 一致）
+- 前半段 = TL SDK 版本（应与 `00-总览/版本对照表.md` 一致）
 - `Base:` 段 = 底层协议库版本（**不要**把它当成 SDK 版本）
 - 控制器固件版本查接口手册 `get_library_version` 之外的途径，或问现场；SDK 与控制器版本必须成对
 
@@ -141,8 +141,10 @@ print(tl.get_library_version())
 ## 第 3 步 · 非二开问题：先本地检索，再走官方渠道
 
 ```bash
-python scripts/gen_doc_index.py --root .        # 生成/更新文档索引
-python scripts/gen_doc_index.py --search "servoJ 断连"   # 本地全文检索
+# 在 devkit 根目录执行；技能单独安装（不在 devkit 内）时，--root 必须指向 devkit 根
+DEVKIT="<devkit根>"   # 例：~/tl_robot_devkit
+python "$DEVKIT/03-SKILL技能包/tl-robot-dev/scripts/gen_doc_index.py" --root "$DEVKIT" --build
+python "$DEVKIT/03-SKILL技能包/tl-robot-dev/scripts/gen_doc_index.py" --root "$DEVKIT" --search "servoJ 断连"
 ```
 
 顺序：
@@ -180,7 +182,7 @@ python scripts/gen_doc_index.py --search "servoJ 断连"   # 本地全文检索
    - `5.x` = 需先连 **7000** 端口：servoJ / CSV / CST / 伺服插值 / 恒力
 4. **示例对照**：C++ 与 Python 示例同名，可交叉核对参数单位（`04-示例/cpp` 与 `04-示例/py`）
 5. **CHANGELOG 判断"这接口哪版来的、改没改"**
-6. **三方版本对齐**：SDK ↔ 控制器 ↔ 平台产物（`00-总览/版本对照表.txt`）
+6. **三方版本对齐**：SDK ↔ 控制器 ↔ 平台产物（`00-总览/版本对照表.md`）
 
 > 本仓库不依赖外网。不要用"上一次见过的 URL"当依据。
 
@@ -317,7 +319,7 @@ python scripts/log_issue.py --type doc-and-reality \
 | 19 | **ROS2 机型覆盖**：发行版 **14 款**；24 款为开发线，待下个版本发布。`arm_type` 小写无短横（如 `tcb605lv`） | `00-总览/机型总表.md` |
 | 20 | **ROS2 的 SDK 入口在 `tl_driver` 内部**（6001/7000）；用户侧只通过话题 / 服务 / Action 交互。**禁止臆造服务名**：先 grep `src/tl_ros2_interface/` | `02-ROS2/V3.2.0（当前）/src/tl_ros2_interface/` |
 | 21 | **ROS2 与 SDK 同名不同仓**：ROS2 V3.2.0 ≠ 上位机 SDK V3.2.0；升级须两边成对，并与控制器版本对齐 | `00-总览/版本对照表.md` |
-| 22 | **ROS2 启动驱动即自动上电**：`tl_driver` 启动流程含 `clear_error → power_off → power_on → 等 2s`，无“只连不上电”参数。无现场许可不要 launch | `02-ROS2/V3.2.0（当前）/src/node/driver_node.cpp` |
+| 22 | **ROS2 启动驱动即自动上电**：`tl_driver` 启动流程含 `clear_error → power_off → power_on → 等 2s`，无“只连不上电”参数。无现场许可不要 launch | `02-ROS2/V3.2.0（当前）/src/tl_driver/src/node/driver_node.cpp` |
 | 23 | **`tl_bringup` 不能传 IP**：各机型 bringup 只传 `arm_type`；换 IP 用 `tl_driver.launch.py arm_ip:=...` | `02-ROS2/V3.2.0（当前）/src/tl_bringup/launch/` |
 | 24 | **`connect_robot` 返回值 ≥0 不等于已连上**：Windows 实测对不可达 IP 也返回正数 fd（异步连接，随后后台打印 `Service IP = ... Connect break.`）。判可达须再查 `get_connection_status`，或发起一次真实只读调用 | V3.2.0 Windows 实测（2026-12-05） |
 | 25 | **`set_connect_timeout_seconds` 陷阱（Windows）**：先设超时再连失败会**原生崩溃**（退出码 `-1073741819` = `0xC0000005`），拿不到 `-1`；无真机探测时不要先设超时 | V3.2.0 Windows 实测（2026-12-05） |
@@ -885,8 +887,8 @@ python scripts/log_issue.py \
 | 某接口怎么用、参数单位、返回什么 | `03-文档/*_CPP版.md` / `*_PY版.md` 对应章节（4.x 常规 / 5.x 需 7000） |
 | Python 侧返回 tuple 还是 Result | `02-库文件/<平台>/python/tl_interface.pyi` |
 | 这接口哪版加的、改过什么 | `03-文档/CHANGELOG.md` |
-| 该配哪个控制器/哪个平台 | `00-总览/版本对照表.txt` |
-| 机型是 6 轴还是 7 轴、后缀含义 | `00-总览/机型总表.txt` |
+| 该配哪个控制器/哪个平台 | `00-总览/版本对照表.md` |
+| 机型是 6 轴还是 7 轴、后缀含义 | `00-总览/机型总表.md` |
 | 有没有现成示例 | `04-示例/cpp` 与 `04-示例/py`（同名文件对照） |
 | 我是在用哪一代 SDK | `references/version-triage.md` |
 | 上电顺序、清错顺序、端口分工 | `03-文档/PY 手册 4.1`（通用规则） |
@@ -1326,7 +1328,7 @@ cat 01-上位机/v3.2.0（当前）/03-文档/CHANGELOG.md | head -6
 2. 比对 `get_library_version()` 与 CHANGELOG 的版本是否一致
 3. 跑 `scripts/check_docs_consistency.py`（头文件接口数 ↔ `.pyi` ↔ 文档条目）
 4. 跑 `scripts/check_build_linux.sh` 的 L1/L2
-5. 更新 `00-总览/版本对照表.txt` 与 `references/pitfalls.md` 的日期
+5. 更新 `00-总览/版本对照表.md` 与 `references/pitfalls.md` 的日期
 
 
 <!-- ===== scripts/README.md ===== -->
@@ -1950,8 +1952,14 @@ if __name__ == "__main__":
 # -*- coding: utf-8 -*-
 """检查仓库内自建 Markdown 的相对链接是否有效。
 
+两类检查：
+  1. 标准链接 `[文字](路径)` —— 相对本文件的路径必须存在
+  2. 反引号里的仓库内路径 —— 形如 `00-总览/xxx.md`、`01-上位机/.../yyy.h`，
+     以顶层目录开头且带扩展名时必须存在（防止文件改名后文末还指旧名，
+     这类写法不是标准链接，单靠第 1 类查不出来）
+
 跳过：上游发行包、SDK 官方手册（其链接相对上游根目录，不适用于本仓库布局）、
-      以 http/mailto/# 开头的外部或锚点链接、含 <变量> 的占位链接。
+      以 http/mailto/# 开头的外部或锚点链接、含 <变量> / 通配符的占位路径。
 
 用法：
   python check_links.py [--root <devkit>]
@@ -1973,6 +1981,15 @@ SKIP_FILES = (
 )
 
 LINK = re.compile(r"\]\(([^)\s]+)\)")
+
+# 反引号内的仓库内路径：只认四大顶层目录开头，且必须带扩展名
+REF = re.compile(r"`((?:00-总览|01-上位机|02-ROS2|03-SKILL技能包)/[^`\n]+?)`")
+REF_EXT = (".md", ".txt", ".h", ".hpp", ".pyi", ".cpp", ".py", ".json",
+           ".jsonl", ".sh", ".ps1", ".cmake", ".yaml", ".yml", ".pdf",
+           ".so", ".dll", ".lib", ".pyd")
+
+# 围栏代码块：里面是源码/命令，不是文档正文（单文件版会把脚本源码贴进代码块）
+FENCE = re.compile(r"```.*?```", re.S)
 
 
 def find_devkit_root(start):
@@ -2012,11 +2029,24 @@ def main():
 
     files = collect(root)
     broken = []
+    missing_ref = []
     for f in files:
         try:
             txt = open(f, encoding="utf-8", errors="replace").read()
         except OSError:
             continue
+        txt = FENCE.sub("", txt)
+        # 更新日志是历史记录，天然会提到旧文件名：只查标准链接，不查反引号路径
+        if "更新日志" not in f:
+            for m in REF.finditer(txt):
+                t = m.group(1).strip()
+                if not t.endswith(REF_EXT):
+                    continue
+                # 占位符/通配符不查（如 `<devkit>/...`、`03-文档/*_CPP版.md`）
+                if any(c in t for c in "<>*{}|") or " " in t:
+                    continue
+                if not os.path.exists(os.path.join(root, t)):
+                    missing_ref.append((os.path.relpath(f, root), t))
         for m in LINK.finditer(txt):
             t = unquote(m.group(1).strip())
             if t.startswith(("http://", "https://", "mailto:", "#")):
@@ -2031,10 +2061,15 @@ def main():
                 broken.append((os.path.relpath(f, root), m.group(1)))
 
     print("[INFO] 检查 %d 个 Markdown 文件" % len(files))
+    if missing_ref:
+        for f, t in missing_ref:
+            print("[FAIL] %s 引用了不存在的路径：%s" % (f, t))
+        print("[FAIL] 反引号内路径 %d 处不存在" % len(missing_ref))
     if broken:
         for f, t in broken:
             print("[FAIL] %s -> %s" % (f, t))
         print("[FAIL] 坏链 %d 处" % len(broken))
+    if broken or missing_ref:
         return 1
     print("[PASS] 无坏链")
     return 0
@@ -2178,7 +2213,11 @@ def main():
 
     fails = []
     if not skill:
-        fails.append("SKILL.md 没有 version 字段")
+        skill_md = os.path.join(root, "03-SKILL技能包", "tl-robot-dev", "SKILL.md")
+        if not os.path.exists(skill_md):
+            fails.append("找不到 %s（--root 不是 devkit 根？）" % skill_md)
+        else:
+            fails.append("SKILL.md 没有 version 字段")
     if table.get("sdk") and bind.get("release_dir") and \
             table["sdk"] != bind["release_dir"]:
         fails.append("对照表 SDK(%s) != 发行包目录(%s)"
@@ -2360,6 +2399,14 @@ def main():
     ap.add_argument("--top", type=int, default=40)
     a = ap.parse_args()
     root = os.path.abspath(a.root or find_devkit_root())
+    # 防呆：必须是 devkit 根。否则会在技能目录里生成空索引，
+    # 既搜不到真资料，又会让《文件清单》多出一个 .tl-devkit/ 导致校验不过。
+    if not os.path.isdir(os.path.join(root, "01-上位机")):
+        print("[FAIL] --root 不是 devkit 根：%s（缺少 01-上位机/）" % root)
+        print("       请在 devkit 根执行，或显式指定：")
+        print("         python <devkit>/03-SKILL技能包/tl-robot-dev/scripts/"
+              "gen_doc_index.py --root <devkit> --build")
+        return 2
     if a.search:
         return search(root, a.search, a.top)
     if a.check_stale:
@@ -2746,6 +2793,17 @@ if [ -z "$ROOT" ]; then
   fi
 fi
 ROOT="$(cd "$ROOT" && pwd)"
+
+# ---- 防呆：ROOT 必须是 devkit 根 ----
+# 技能单独安装（不在 devkit 内）时，向上推三层会落到技能安装目录的上级，
+# 接下来的检查会因为读不到 SKILL.md/00-总览 而报出误导性的“字段缺失”。
+if [ ! -d "$ROOT/01-上位机" ] || [ ! -d "$ROOT/03-SKILL技能包" ]; then
+  echo "[FAIL] --root 不是 devkit 根：$ROOT"
+  echo "       缺少：01-上位机/ 或 03-SKILL技能包/"
+  echo "       技能单独安装（不在 devkit 内）时请显式指定："
+  echo "         bash <技能目录>/scripts/selfcheck.sh --root <devkit根>"
+  exit 2
+fi
 
 # ---- 找 Python 3.10：优先 python3.10，其次任意 python3，最后 Windows py 启动器 ----
 PY_BIN=""

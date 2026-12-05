@@ -40,6 +40,17 @@ if [ -z "$ROOT" ]; then
 fi
 ROOT="$(cd "$ROOT" && pwd)"
 
+# ---- 防呆：ROOT 必须是 devkit 根 ----
+# 技能单独安装（不在 devkit 内）时，向上推三层会落到技能安装目录的上级，
+# 接下来的检查会因为读不到 SKILL.md/00-总览 而报出误导性的“字段缺失”。
+if [ ! -d "$ROOT/01-上位机" ] || [ ! -d "$ROOT/03-SKILL技能包" ]; then
+  echo "[FAIL] --root 不是 devkit 根：$ROOT"
+  echo "       缺少：01-上位机/ 或 03-SKILL技能包/"
+  echo "       技能单独安装（不在 devkit 内）时请显式指定："
+  echo "         bash <技能目录>/scripts/selfcheck.sh --root <devkit根>"
+  exit 2
+fi
+
 # ---- 找 Python 3.10：优先 python3.10，其次任意 python3，最后 Windows py 启动器 ----
 PY_BIN=""
 PY_ARGS=""

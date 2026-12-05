@@ -1,7 +1,7 @@
 ---
 name: tl-robot-dev
 description: "做天链（TL）TCB 系列协作机械臂二次开发与联调排障时用（上位机 SDK 为主，含 ROS2 基础事实）：先版本分诊确认代际，再定位资料、生成代码、三级验证；连不上/上电失败/servo 无响应走排障入口。"
-version: 0.1.9
+version: 0.1.10
 author: tlibot
 platforms: [linux, windows]
 tags: [tianlian, tl, tcb, robot, sdk, 二次开发, python, cpp, devkit, agent, skill]
@@ -41,7 +41,7 @@ print(tl.get_library_version())
 # 形如 V3.2.0-0-g99a5905-20261124(Base:2.0.4-20261120-1089a34)
 ```
 
-- 前半段 = TL SDK 版本（应与 `00-总览/版本对照表.txt` 一致）
+- 前半段 = TL SDK 版本（应与 `00-总览/版本对照表.md` 一致）
 - `Base:` 段 = 底层协议库版本（**不要**把它当成 SDK 版本）
 - 控制器固件版本查接口手册 `get_library_version` 之外的途径，或问现场；SDK 与控制器版本必须成对
 
@@ -103,8 +103,10 @@ print(tl.get_library_version())
 ## 第 3 步 · 非二开问题：先本地检索，再走官方渠道
 
 ```bash
-python scripts/gen_doc_index.py --root .        # 生成/更新文档索引
-python scripts/gen_doc_index.py --search "servoJ 断连"   # 本地全文检索
+# 在 devkit 根目录执行；技能单独安装（不在 devkit 内）时，--root 必须指向 devkit 根
+DEVKIT="<devkit根>"   # 例：~/tl_robot_devkit
+python "$DEVKIT/03-SKILL技能包/tl-robot-dev/scripts/gen_doc_index.py" --root "$DEVKIT" --build
+python "$DEVKIT/03-SKILL技能包/tl-robot-dev/scripts/gen_doc_index.py" --root "$DEVKIT" --search "servoJ 断连"
 ```
 
 顺序：
@@ -142,7 +144,7 @@ python scripts/gen_doc_index.py --search "servoJ 断连"   # 本地全文检索
    - `5.x` = 需先连 **7000** 端口：servoJ / CSV / CST / 伺服插值 / 恒力
 4. **示例对照**：C++ 与 Python 示例同名，可交叉核对参数单位（`04-示例/cpp` 与 `04-示例/py`）
 5. **CHANGELOG 判断"这接口哪版来的、改没改"**
-6. **三方版本对齐**：SDK ↔ 控制器 ↔ 平台产物（`00-总览/版本对照表.txt`）
+6. **三方版本对齐**：SDK ↔ 控制器 ↔ 平台产物（`00-总览/版本对照表.md`）
 
 > 本仓库不依赖外网。不要用"上一次见过的 URL"当依据。
 
@@ -279,7 +281,7 @@ python scripts/log_issue.py --type doc-and-reality \
 | 19 | **ROS2 机型覆盖**：发行版 **14 款**；24 款为开发线，待下个版本发布。`arm_type` 小写无短横（如 `tcb605lv`） | `00-总览/机型总表.md` |
 | 20 | **ROS2 的 SDK 入口在 `tl_driver` 内部**（6001/7000）；用户侧只通过话题 / 服务 / Action 交互。**禁止臆造服务名**：先 grep `src/tl_ros2_interface/` | `02-ROS2/V3.2.0（当前）/src/tl_ros2_interface/` |
 | 21 | **ROS2 与 SDK 同名不同仓**：ROS2 V3.2.0 ≠ 上位机 SDK V3.2.0；升级须两边成对，并与控制器版本对齐 | `00-总览/版本对照表.md` |
-| 22 | **ROS2 启动驱动即自动上电**：`tl_driver` 启动流程含 `clear_error → power_off → power_on → 等 2s`，无“只连不上电”参数。无现场许可不要 launch | `02-ROS2/V3.2.0（当前）/src/node/driver_node.cpp` |
+| 22 | **ROS2 启动驱动即自动上电**：`tl_driver` 启动流程含 `clear_error → power_off → power_on → 等 2s`，无“只连不上电”参数。无现场许可不要 launch | `02-ROS2/V3.2.0（当前）/src/tl_driver/src/node/driver_node.cpp` |
 | 23 | **`tl_bringup` 不能传 IP**：各机型 bringup 只传 `arm_type`；换 IP 用 `tl_driver.launch.py arm_ip:=...` | `02-ROS2/V3.2.0（当前）/src/tl_bringup/launch/` |
 | 24 | **`connect_robot` 返回值 ≥0 不等于已连上**：Windows 实测对不可达 IP 也返回正数 fd（异步连接，随后后台打印 `Service IP = ... Connect break.`）。判可达须再查 `get_connection_status`，或发起一次真实只读调用 | V3.2.0 Windows 实测（2026-12-05） |
 | 25 | **`set_connect_timeout_seconds` 陷阱（Windows）**：先设超时再连失败会**原生崩溃**（退出码 `-1073741819` = `0xC0000005`），拿不到 `-1`；无真机探测时不要先设超时 | V3.2.0 Windows 实测（2026-12-05） |

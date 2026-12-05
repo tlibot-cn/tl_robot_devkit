@@ -58,7 +58,10 @@ PURPOSE = {
 def list_files(base):
     out = []
     for dp, dns, fns in os.walk(base):
-        dns[:] = sorted(d for d in dns if d != "__pycache__")
+        # 跳过 __pycache__ 与隐藏目录（.tl-devkit/.git 等运行期产物），
+        # 否则在技能目录里跑过 gen_doc_index.py 会让清单"文件数不一致"
+        dns[:] = sorted(d for d in dns
+                        if d != "__pycache__" and not d.startswith("."))
         for f in sorted(fns):
             if f.endswith((".pyc", ".pyo")):
                 continue

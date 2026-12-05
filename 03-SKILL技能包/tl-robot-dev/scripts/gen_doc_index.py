@@ -145,6 +145,14 @@ def main():
     ap.add_argument("--top", type=int, default=40)
     a = ap.parse_args()
     root = os.path.abspath(a.root or find_devkit_root())
+    # 防呆：必须是 devkit 根。否则会在技能目录里生成空索引，
+    # 既搜不到真资料，又会让《文件清单》多出一个 .tl-devkit/ 导致校验不过。
+    if not os.path.isdir(os.path.join(root, "01-上位机")):
+        print("[FAIL] --root 不是 devkit 根：%s（缺少 01-上位机/）" % root)
+        print("       请在 devkit 根执行，或显式指定：")
+        print("         python <devkit>/03-SKILL技能包/tl-robot-dev/scripts/"
+              "gen_doc_index.py --root <devkit> --build")
+        return 2
     if a.search:
         return search(root, a.search, a.top)
     if a.check_stale:

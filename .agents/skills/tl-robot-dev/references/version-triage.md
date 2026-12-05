@@ -76,4 +76,4 @@ cat 01-上位机/v3.2.0（当前）/03-文档/CHANGELOG.md | head -6
 2. 比对 `get_library_version()` 与 CHANGELOG 的版本是否一致
 3. 跑 `scripts/check_docs_consistency.py`（头文件接口数 ↔ `.pyi` ↔ 文档条目）
 4. 跑 `scripts/check_build_linux.sh` 的 L1/L2
-5. 更新 `00-总览/版本对照表.txt` 与 `references/pitfalls.md` 的日期
+5. 更新 `00-总览/版本对照表.md` 与 `references/pitfalls.md` 的日期

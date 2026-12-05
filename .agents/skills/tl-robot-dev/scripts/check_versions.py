@@ -126,7 +126,11 @@ def main():
 
     fails = []
     if not skill:
-        fails.append("SKILL.md 没有 version 字段")
+        skill_md = os.path.join(root, "03-SKILL技能包", "tl-robot-dev", "SKILL.md")
+        if not os.path.exists(skill_md):
+            fails.append("找不到 %s（--root 不是 devkit 根？）" % skill_md)
+        else:
+            fails.append("SKILL.md 没有 version 字段")
     if table.get("sdk") and bind.get("release_dir") and \
             table["sdk"] != bind["release_dir"]:
         fails.append("对照表 SDK(%s) != 发行包目录(%s)"
