@@ -72,6 +72,7 @@
 | 8 | Linux 运行找不到 `.so` | 发行库已带 RPATH；自行搬动库时设 `LD_LIBRARY_PATH` | 用户手册「注意事项」 |
 | 9 | 以为要改 SDK 才能用 | 不改头文件/库；适配改自己的工程配置 | 用户手册 |
 | 9b | **按 C++11/14 编译，报 `body of constexpr function ... not a return-statement`** | SDK 要求 **C++17**（GCC 11+）；CMake 里 `set(CMAKE_CXX_STANDARD 17)` | 手册 二.2、官方示例 CMakeLists |
+| 9c | **MSVC 未加 `/utf-8`，刷 C4819**（zh-CN 控制台；SDK 头文件是 UTF-8 且含大量中文注释） | 编译选项加 `/utf-8`；开 `/WX` 时必加 | V3.2.0 Windows 实测（2026-12-05） |
 
 ### 运行语义（最容易静默出错）
 
@@ -91,7 +92,7 @@
 | 21 | servoJ 与恒力/CSV/CST 同时开 | 互相冲突，破坏运动；必须串行 | PY 手册 4.1 §6、5.2、5.3 |
 | 22 | 关节角当成弧度传 | 关节 = **度**；笛卡尔位移 = mm、姿态 = **rad** | PY 手册 4.4.1 |
 | 23 | 回调线程里做耗时操作 | 回调在独立线程触发，只做入队/置标志 | PY 手册 4.4.13、4.5.14 |
-| 24 | 用"裸 TCP 能连"判断控制器可用 | 可达性一律用 `connect_robot` 判断；端口探测结果不作结论 | 内部经验（**待实测**） |
+| 24 | 用“裸 TCP 能连”或“`connect_robot` 返回值 ≥0”判控制器可用 | 裸 TCP 不作结论；`connect_robot` **≥0 只表示拿到句柄**（异步），须再查 `get_connection_status` 或做一次真实只读调用 | V3.2.0 Windows 实测（2026-12-05） |
 
 ### 真机实测记录
 
@@ -102,4 +103,6 @@
 
 | 日期 | SDK | 机型 | 现象 | 结论 |
 |---|---|---|---|---|
+| 2026-12-05 | V3.2.0（Windows，Base 231be86） | —（无真机） | `connect_robot` 连不可达 IP 返回 `1`，随后后台打印 `Service IP = ... Connect break.` | **≥0 不代表已连上**，必须再查 `get_connection_status` |
+| 2026-12-05 | V3.2.0（Windows，Base 231be86） | —（无真机） | 先 `set_connect_timeout_seconds(2)` 再连本机未监听端口 | 进程崩溃 `0xC0000005`（exit `-1073741819`）；**不设超时**则正常返回 `-1` |
 | — | — | — | — | 待补 |

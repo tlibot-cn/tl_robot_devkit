@@ -1,4 +1,4 @@
-# 天链（TL）技能包 · 单文件版（v0.1.7）
+# 天链（TL）技能包 · 单文件版（v0.1.8）
 
 > 由 `_维护/gen_manifest.py` 自动生成，勿手改。
 > 规范版本在 `tl-robot-dev/`；本文件仅用于「一次读完」。
@@ -39,7 +39,7 @@
 ---
 name: tl-robot-dev
 description: "做天链（TL）TCB 系列协作机械臂二次开发与联调排障时用（上位机 SDK 为主，含 ROS2 基础事实）：先版本分诊确认代际，再定位资料、生成代码、三级验证；连不上/上电失败/servo 无响应走排障入口。"
-version: 0.1.7
+version: 0.1.8
 author: tlibot
 platforms: [linux, windows]
 tags: [tianlian, tl, tcb, robot, sdk, 二次开发, python, cpp, devkit, agent, skill]
@@ -94,7 +94,7 @@ print(tl.get_library_version())
 
 | 客户的说法 | 按这个顺序查（前一步不过不要跳下一步） | 必须先问清 |
 |---|---|---|
-| **连不上 / 超时** | ① IP 是否正确（示例默认 `192.168.1.13`）② 端口是否 **6001**（不是 7000；7000 只给伺服）③ 本机与控制器是否同网段、能否 ping ④ 是不是**别的程序还占着**控制器（含上次异常退出的进程）⑤ 用 `connect_robot` 判断可达性，**不要**用裸 TCP 探端口下结论 | 用什么连（SDK / 自己写的 socket）、报错原文、控制器 IP、是否刚强杀过客户端 |
+| **连不上 / 超时** | ① IP 是否正确（示例默认 `192.168.1.13`）② 端口是否 **6001**（不是 7000；7000 只给伺服）③ 本机与控制器是否同网段、能否 ping ④ 是不是**别的程序还占着**控制器（含上次异常退出的进程）⑤ 用 `connect_robot` 判可达性（**返回 ≥0 不代表已连上**，见硬约束 #24），**不要**用裸 TCP 探端口下结论 | 用什么连（SDK / 自己写的 socket）、报错原文、控制器 IP、是否刚强杀过客户端 |
 | **`connect_robot` 返回 -1** | ① 端口/协议是否 6001 ② 控制器是否上电、网络是否通 ③ 是否连到了错误设备 ④ 换一台已知正常的客户端交叉验证 | 同上 + 控制器面板状态 |
 | **能连上，一调就失败** | ① 先判**返回码**（见下表）② 句柄是否**跨端口**用了（6001 的句柄传给只认 7000 的接口 → `-2`/`-4`）③ 前置状态（上电了吗？示教模式吗？队列开了吗？） | 哪个接口、返回码、调用顺序 |
 | **返回成功，但"没反应"**（最费时间） | ① servoJ：是否先 `open_servoJ` 再 `set_servoJ_pos`（未开就发 → `-4`）② 7 元素向量是否只传了 6 个 ③ 运动指令是否在**示教模式（mode 0）**下发（运行模式不可用）④ 队列是否已 `queue_motion_send_to_controller` ⑤ CST 的重力补偿开关是否与预期相反 | 返回码、序、是否上过电、周期多少 |
@@ -292,11 +292,11 @@ python scripts/log_issue.py --type doc-and-reality \
 | 涉及 ROS2（启动方式 / 接口 / 单位 / Windows） | `references/ros2-basics.md` |
 | 想记一条问题 | `references/feedback.md` |
 
-## 硬约束速查（红线级事实 · 核对日期 2026-12-04）
+## 硬约束速查（红线级事实 · 核对日期 2026-12-05）
 
 | # | 约束 | 出处 |
 |---|---|---|
-| 1 | **版本三件套**：SDK V3.2.0 ↔ 控制器 24.10.0-20261112150423 ↔ 平台产物；`get_library_version()` 返回 `V3.2.0-0-g99a5905-20261124(Base:2.0.4-20261120-1089a34)` | 发行包实测 + CHANGELOG |
+| 1 | **版本三件套**：SDK V3.2.0 ↔ 控制器 24.10.0-20261112150423 ↔ 平台产物；`get_library_version()` 返回 `V3.2.0-0-g99a5905-20261124(Base:2.0.4-20261120-1089a34)`（Linux）/ `…(Base:2.0.4-20261120-231be86)`（Windows）——**Base 段随构建而异，不是 SDK 版本** | 发行包实测 + CHANGELOG |
 | 2 | **端口分工**：6001 = 指令/状态；7000 = 伺服高频与实时状态。常规运动只连 6001；用 servoJ/CSV/CST/插值/恒力才连 7000，两者返回**独立句柄**，不可互换 | PY 手册 4.1 §6 |
 | 3 | **7000 五组互斥**：servoJ、CSV、CST、伺服插值、恒力驻留共用同一 servoJ 会话，**任意时刻只能开一组**，切换前先 `close_*` | PY 手册 4.1 §6、5.1.4、5.1.7、5.2、5.3 |
 | 4 | **上电两步 + 延时**：`set_servo_state(sock,1)` → 500ms → `set_servo_poweron(sock)`；上电或切模式后建议 **等 2s** 再发运动 | PY 手册 4.1 §7 |
@@ -319,6 +319,9 @@ python scripts/log_issue.py --type doc-and-reality \
 | 21 | **ROS2 与 SDK 同名不同仓**：ROS2 V3.2.0 ≠ 上位机 SDK V3.2.0；升级须两边成对，并与控制器版本对齐 | `00-总览/版本对照表.md` |
 | 22 | **ROS2 启动驱动即自动上电**：`tl_driver` 启动流程含 `clear_error → power_off → power_on → 等 2s`，无“只连不上电”参数。无现场许可不要 launch | `02-ROS2/V3.2.0（当前）/src/node/driver_node.cpp` |
 | 23 | **`tl_bringup` 不能传 IP**：各机型 bringup 只传 `arm_type`；换 IP 用 `tl_driver.launch.py arm_ip:=...` | `02-ROS2/V3.2.0（当前）/src/tl_bringup/launch/` |
+| 24 | **`connect_robot` 返回值 ≥0 不等于已连上**：Windows 实测对不可达 IP 也返回正数 fd（异步连接，随后后台打印 `Service IP = ... Connect break.`）。判可达须再查 `get_connection_status`，或发起一次真实只读调用 | V3.2.0 Windows 实测（2026-12-05） |
+| 25 | **`set_connect_timeout_seconds` 陷阱（Windows）**：先设超时再连失败会**原生崩溃**（退出码 `-1073741819` = `0xC0000005`），拿不到 `-1`；无真机探测时不要先设超时 | V3.2.0 Windows 实测（2026-12-05） |
+| 26 | **MSVC 必须 `/utf-8`**：SDK 头文件为 UTF-8 且含大量中文注释，zh-CN（cp936）下不加 `/utf-8` 会刷 `C4819`，开 `/WX` 直接失败 | V3.2.0 Windows 实测（2026-12-05） |
 
 ## 安全红线
 
@@ -367,6 +370,10 @@ project(tl_minimal LANGUAGES CXX)
 
 set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
+
+# MSVC /utf-8：SDK 头文件是 UTF-8 且含大量中文注释，
+# 缺此选项时 zh-CN(cp936) 下会刷 C4819（开 /WX 则直接失败）
+add_compile_options($<$<CXX_COMPILER_ID:MSVC>:/utf-8>)
 
 if(NOT TL_SDK_INCLUDE OR NOT TL_SDK_LIB)
   message(FATAL_ERROR "请传 -DTL_SDK_INCLUDE=<...>/01-头文件/include -DTL_SDK_LIB=<...>/02-库文件/<平台>")
@@ -977,6 +984,7 @@ python scripts/log_issue.py \
 | 8 | Linux 运行找不到 `.so` | 发行库已带 RPATH；自行搬动库时设 `LD_LIBRARY_PATH` | 用户手册「注意事项」 |
 | 9 | 以为要改 SDK 才能用 | 不改头文件/库；适配改自己的工程配置 | 用户手册 |
 | 9b | **按 C++11/14 编译，报 `body of constexpr function ... not a return-statement`** | SDK 要求 **C++17**（GCC 11+）；CMake 里 `set(CMAKE_CXX_STANDARD 17)` | 手册 二.2、官方示例 CMakeLists |
+| 9c | **MSVC 未加 `/utf-8`，刷 C4819**（zh-CN 控制台；SDK 头文件是 UTF-8 且含大量中文注释） | 编译选项加 `/utf-8`；开 `/WX` 时必加 | V3.2.0 Windows 实测（2026-12-05） |
 
 ### 运行语义（最容易静默出错）
 
@@ -996,7 +1004,7 @@ python scripts/log_issue.py \
 | 21 | servoJ 与恒力/CSV/CST 同时开 | 互相冲突，破坏运动；必须串行 | PY 手册 4.1 §6、5.2、5.3 |
 | 22 | 关节角当成弧度传 | 关节 = **度**；笛卡尔位移 = mm、姿态 = **rad** | PY 手册 4.4.1 |
 | 23 | 回调线程里做耗时操作 | 回调在独立线程触发，只做入队/置标志 | PY 手册 4.4.13、4.5.14 |
-| 24 | 用"裸 TCP 能连"判断控制器可用 | 可达性一律用 `connect_robot` 判断；端口探测结果不作结论 | 内部经验（**待实测**） |
+| 24 | 用“裸 TCP 能连”或“`connect_robot` 返回值 ≥0”判控制器可用 | 裸 TCP 不作结论；`connect_robot` **≥0 只表示拿到句柄**（异步），须再查 `get_connection_status` 或做一次真实只读调用 | V3.2.0 Windows 实测（2026-12-05） |
 
 ### 真机实测记录
 
@@ -1007,6 +1015,8 @@ python scripts/log_issue.py \
 
 | 日期 | SDK | 机型 | 现象 | 结论 |
 |---|---|---|---|---|
+| 2026-12-05 | V3.2.0（Windows，Base 231be86） | —（无真机） | `connect_robot` 连不可达 IP 返回 `1`，随后后台打印 `Service IP = ... Connect break.` | **≥0 不代表已连上**，必须再查 `get_connection_status` |
+| 2026-12-05 | V3.2.0（Windows，Base 231be86） | —（无真机） | 先 `set_connect_timeout_seconds(2)` 再连本机未监听端口 | 进程崩溃 `0xC0000005`（exit `-1073741819`）；**不设超时**则正常返回 `-1` |
 | — | — | — | — | 待补 |
 
 
@@ -1336,18 +1346,25 @@ cat 01-上位机/v3.2.0（当前）/03-文档/CHANGELOG.md | head -6
 | `gen_doc_index.py` | 生成/检索本地文档索引（替代外部文档站） | Python 3 |
 | `check_versions.py` | 技能版 ↔ 对照表 ↔ 发行包 ↔ 绑定 ↔ ROS2 目录/CHANGELOG | Python 3 |
 | `check_links.py` | Markdown 相对链接坏链检查（跳过上游手册） | Python 3 |
-| `selfcheck.sh` | 一键串起：清单 / 版本 / 一致性 / 坏链（可选索引重建） | bash + Python 3 |
+| `selfcheck.sh` | 一键串起：清单 / 版本 / 一致性 / 坏链（可选索引重建） | bash + Python 3（Windows 需 Git Bash / WSL） |
 | `log_issue.py` | 写本地问题台账（自动脱敏、不联网） | Python 3 |
 | `baseline.json` | `check_docs_consistency.py` 的基线（自动生成，勿手改） | — |
 
-> **实测状态**：Linux 脚本已实测（Ubuntu 22.04 + Python 3.10）；
-> `check_build_windows.ps1` **未在 Windows 实机验证**（截至 2026-12-05），首次使用请记录差异。
+> **实测状态**：
+> - Linux 脚本已实测（Ubuntu 22.04 + Python 3.10）
+> - `check_build_windows.ps1` **已在 Windows 10 x64 + PowerShell 5.1 + Python 3.10.11 实测通过**（2026-12-05：L1 语法 / L2 Python 导入 + C++ 编译链接 / L3 无硬件运行）
+> - `selfcheck.sh` 是 bash 脚本：Windows 上需 **Git Bash**（如 `D:\Git\bin\bash.exe`）或 WSL；
+>   只想验 Windows 运行环境时直接用 `check_build_windows.ps1`，不依赖 bash
+> - 两个 `.sh` / `.ps1` 都会**跳过**缺失的可选依赖（无 cmake/编辑器时只 `[INFO]`，不判失败）
 
 ## 常用命令
 
 ```bash
 # 0. 改了任何东西之后（最快的一遍）
 bash scripts/selfcheck.sh --root <devkit>
+
+# 0-w. Windows 环境三级自检（不依赖 bash；装了 VS Build Tools 会顺带编 C++）
+powershell -ExecutionPolicy Bypass -File scripts/check_build_windows.ps1 -Root <devkit>
 
 # 1. 第一次用：建立文档索引 + 文档基线
 python3 scripts/gen_doc_index.py --root <devkit> --build
@@ -1560,7 +1577,7 @@ exit 1
 ## 文件：scripts/check_build_windows.ps1
 
 ```powershell
-# TL SDK 三级自检（Windows PowerShell）
+﻿# TL SDK 三级自检（Windows PowerShell）
 #   L1 语法   L2 编译链接/导入   L3 无硬件运行（到"连接失败"即通过）
 #
 # 用法：
@@ -1569,14 +1586,36 @@ exit 1
 #
 # 退出码：0 全通过；1 有失败；2 环境不满足
 #
-# 状态（2026-12-05）：**尚未在 Windows 实机验证**。
+# 状态（2026-12-05）：已在 Windows 10 x64 / PS 5.1 / Python 3.10.22 实机跑通 L1/L2/L3。
+#   - 本文件必须以 UTF-8 with BOM 保存，否则 PS 5.1 按 GBK 解析会直接报语法错
+#   - 无 py 启动器时用 -Python <python.exe> 指定解释器（如 conda/venv）
+#   - L2 含 C++：装了 cmake + MSVC（VS Build Tools）就用 assets/cmake_minimal 编译一次，
+#     未装 cmake 时自动跳过（不判失败）
+#   - Windows 绑定缺陷：先 set_connect_timeout_seconds() 再连失败会原生崩溃(0xC0000005)，
+#     故默认不设超时；只有给了 -Ip 才设，让"无真机"走快速失败路径正常返回 -1
 # 首次使用时若结果异常，请把差异写进 .tl-devkit/问题台账.md（模板见 references/feedback.md）。
 
 param(
     [string]$Root = "",
     [string]$Ip = "",
-    [string]$Port = "6001"
+    [string]$Port = "6001",
+    [string]$Python = ""
 )
+
+# 本文件必须保存为 UTF-8 with BOM：Windows PowerShell 5.1 对无 BOM 的 .ps1 按 ANSI(cp936/GBK)
+# 解析，含中文的脚本会直接解析失败（双字节字符会吞掉后面的引号/括号）。
+# 运行时统一控制台编码，避免 Python 输出与 PS 输出互相乱码。
+try {
+    # 跟随当前控制台编码（zh-CN 通常是 cp936）：既保证含中文的路径/代码能正确传给 Python
+    # （PS 5.1 的 $OutputEncoding 默认是 ASCII，会把中文变成 '?'），
+    # 也让 SDK 原生层直接打印的 GBK 中文不乱码。
+    $consoleEnc = [Console]::OutputEncoding
+    if (-not $consoleEnc) { $consoleEnc = [System.Text.Encoding]::Default }
+    $OutputEncoding = $consoleEnc
+    $env:PYTHONIOENCODING = $consoleEnc.WebName
+    # .pyc 写到临时目录，避免在交付目录生成 __pycache__（会破坏文件清单校验值）
+    $env:PYTHONPYCACHEPREFIX = Join-Path $env:TEMP "tl_devkit_pycache"
+} catch { }
 
 $ErrorActionPreference = "Continue"
 $fail = 0
@@ -1594,22 +1633,43 @@ if (-not $Root) {
     }
     if (-not $Root) { $Root = (Resolve-Path "$PSScriptRoot\..\..\..").Path }
 }
+# 统一转绝对路径：相对路径 + 中文目录 + 管道传参容易翻车
+$Root = (Resolve-Path $Root).Path
 
 Write-Host "== 环境 =="
 Write-Host "devkit : $Root"
 
 # ---- Python 3.10 ----
-$py = $null
-foreach ($cand in @("py -3.10", "python3.10", "python")) {
-    $parts = $cand.Split(" ")
-    $exe = $parts[0]
-    if (Get-Command $exe -ErrorAction SilentlyContinue) {
-        $ver = & $exe $parts[1..($parts.Length-1)] -c "import sys;print('%d.%d'%sys.version_info[:2])" 2>$null
-        if ($ver -eq "3.10") { $py = $cand; break }
-    }
+# 返回 @{Exe=..; Args=@(..)} 或 $null。无 py 启动器（如 conda/venv）时用 -Python 显式指定。
+function Resolve-Py310([string]$spec) {
+    $parts = $spec.Split(" ", [System.StringSplitOptions]::RemoveEmptyEntries)
+    if (-not $parts) { return $null }
+    if (-not (Get-Command $parts[0] -ErrorAction SilentlyContinue)) { return $null }
+    $fixed = @()
+    if ($parts.Length -gt 1) { $fixed = @($parts[1..($parts.Length - 1)]) }
+    $ver = (& $parts[0] @fixed -c "import sys;print('%d.%d'%sys.version_info[:2])" 2>$null |
+            Select-Object -Last 1)
+    if ("$ver".Trim() -ne "3.10") { return $null }
+    return @{ Exe = $parts[0]; Args = $fixed }
 }
-if (-not $py) { Write-Host "[FAIL] 需要 Python 3.10（绑定只提供 cp310）"; exit 2 }
-Write-Host "python : $py"
+
+$pyInfo = $null
+$cands = @()
+if ($Python) { $cands += $Python }
+$cands += @("py -3.10", "python3.10", "python")
+foreach ($cand in $cands) {
+    $pyInfo = Resolve-Py310 $cand
+    if ($pyInfo) { break }
+}
+if (-not $pyInfo) {
+    Write-Host "[FAIL] 需要 Python 3.10（绑定只提供 cp310）。无 py 启动器时用 -Python <python.exe> 指定"
+    exit 2
+}
+$pyExe = $pyInfo.Exe
+$pyArgs = @($pyInfo.Args)
+$pyFull = (& $pyExe @pyArgs -c "import sys;print(sys.executable)" 2>$null)
+Write-Host "python : $pyExe $($pyArgs -join ' ')"
+Write-Host "path   : $pyFull"
 
 $verDir = Get-ChildItem (Join-Path $Root "01-上位机") -Directory -Filter "v*" |
           Sort-Object Name -Descending | Select-Object -First 1
@@ -1618,47 +1678,95 @@ $inc = Join-Path $verDir.FullName "01-头文件\include"
 $lib = Join-Path $verDir.FullName "02-库文件\windows"
 $pylib = Join-Path $lib "python"
 if (-not (Test-Path $pylib)) { Write-Host "[FAIL] 找不到 $pylib"; exit 2 }
+$pylib = (Resolve-Path $pylib).Path
+Write-Host "pylib  : $pylib"
 
 Write-Host ""
 Write-Host "== L1 语法/静态 =="
 $minimal = Join-Path $PSScriptRoot "..\assets\py_minimal\main.py"
-& cmd /c "$py -m py_compile `"$minimal`"" 2>$null
+& $pyExe @pyArgs -m py_compile "$minimal" 2>$null
 if ($LASTEXITCODE -eq 0) { Ok "py_minimal 语法通过" } else { Bad "py_minimal 语法失败" }
 
 $nBad = 0
 Get-ChildItem (Join-Path $verDir.FullName "04-示例\py") -Filter *.py | ForEach-Object {
-    & cmd /c "$py -m py_compile `"$($_.FullName)`"" 2>$null
+    & $pyExe @pyArgs -m py_compile "$($_.FullName)" 2>$null
     if ($LASTEXITCODE -ne 0) { Info "语法失败: $($_.Name)"; $nBad++ }
 }
 if ($nBad -eq 0) { Ok "全部 Python 示例语法通过" } else { Bad "$nBad 个示例语法失败" }
 
 Write-Host ""
 Write-Host "== L2 导入 =="
-$code = @"
+# 探针脚本一律写临时 .py 文件、中文路径走 argv：PS 5.1 的管道编码在 UTF-8 / GBK
+# 控制台之间不可靠（含中文的代码经 stdin 传给 python 会报 Non-UTF-8 code）
+$probeDir = Join-Path $env:TEMP ("tl_probe_" + [guid]::NewGuid().ToString("N").Substring(0, 8))
+New-Item -ItemType Directory -Force -Path $probeDir | Out-Null
+$utf8NoBom = New-Object System.Text.UTF8Encoding($false)
+$l2 = Join-Path $probeDir "l2_import.py"
+[System.IO.File]::WriteAllText($l2, @'
 import sys
-sys.path.insert(0, r'$pylib')
+sys.path.insert(0, sys.argv[1])
 import tl_interface as tl
 v = tl.get_library_version()
 assert 'Base:' in v, v
-q = tl.VectorDouble([0.0]*7)
+q = tl.VectorDouble([0.0] * 7)
 assert len(list(q)) == 7
-print('[PASS] Python 绑定可用：', v)
-"@
-$code | & cmd /c "$py -" 
+print('[PASS] Python binding OK:', v)
+'@, $utf8NoBom)
+& $pyExe @pyArgs "$l2" "$pylib"
 if ($LASTEXITCODE -eq 0) { Ok "Python 绑定导入/实例化通过" } else { Bad "Python 绑定导入失败（检查 VC++ 运行库 / 架构）" }
+
+# ---- C++ 编译链接（与 check_build_linux.sh 的 L2 对齐）----
+# 只编译链接，不运行：避免无真机时触发连接路径
+$cmakeExe = (Get-Command cmake -ErrorAction SilentlyContinue).Source
+if (-not $cmakeExe) {
+    # VS Build Tools 自带的 cmake 不进 PATH，按 vswhere 找
+    $vswhere = Join-Path ${env:ProgramFiles(x86)} "Microsoft Visual Studio\Installer\vswhere.exe"
+    if (Test-Path $vswhere) {
+        $vsRoot = & $vswhere -latest -products * -property installationPath 2>$null
+        if ($vsRoot) {
+            $cand = Join-Path $vsRoot "Common7\IDE\CommonExtensions\Microsoft\CMake\CMake\bin\cmake.exe"
+            if (Test-Path $cand) { $cmakeExe = $cand }
+        }
+    }
+}
+if ($cmakeExe) {
+    $cppAssets = Join-Path $PSScriptRoot "..\assets\cmake_minimal"
+    $buildDir = Join-Path $env:TEMP ("tl_minimal_" + [guid]::NewGuid().ToString("N").Substring(0, 8))
+    New-Item -ItemType Directory -Force -Path $buildDir | Out-Null
+    $log = Join-Path $buildDir "cmake.log"
+    Write-Host "cmake : $cmakeExe $((& $cmakeExe --version | Select-Object -First 1))"
+    & $cmakeExe -S "$cppAssets" -B "$buildDir" "-DTL_SDK_INCLUDE=$inc" "-DTL_SDK_LIB=$lib" *> $log
+    if ($LASTEXITCODE -eq 0) { & $cmakeExe --build "$buildDir" --config Release *>> $log }
+    if ($LASTEXITCODE -eq 0) {
+        Ok "C++ 最小工程编译链接通过"
+    } else {
+        Bad "C++ 最小工程构建失败（日志：$log）"
+        Get-Content $log -Tail 20 -ErrorAction SilentlyContinue | ForEach-Object { Write-Host "    $_" }
+    }
+} else {
+    Info "未装 cmake / VS Build Tools，跳过 C++ L2"
+}
 
 Write-Host ""
 Write-Host "== L3 无硬件运行 =="
+# 已知 Windows 绑定缺陷（2026-12-05 实测）：先 set_connect_timeout_seconds() 再连
+# "本机未监听端口"，会在原生层崩溃（0xC0000005），拿不到 -1。
+# 因此默认（无 -Ip）不设超时，走快速失败路径正常返回 -1；只有给了 -Ip 才设超时。
 $target = if ($Ip) { $Ip } else { "127.0.0.1" }
-$code2 = @"
-import sys, time
-sys.path.insert(0, r'$pylib')
+$toSec = if ($Ip) { 2 } else { 0 }
+Write-Host "target : $target : $Port (connect timeout = $toSec s)"
+$l3 = Join-Path $probeDir "l3_connect.py"
+[System.IO.File]::WriteAllText($l3, @'
+import sys
+sys.path.insert(0, sys.argv[1])
 import tl_interface as tl
-try: tl.set_connect_timeout_seconds(2)
-except Exception: pass
-fd = tl.connect_robot('$target', '$Port')
+to = int(sys.argv[2])
+if to > 0:
+    try: tl.set_connect_timeout_seconds(to)
+    except Exception: pass
+fd = tl.connect_robot(sys.argv[3], sys.argv[4])
 if fd is None or fd < 0:
-    print('[PASS] connect_robot ->', fd, '（无真机时这是预期结果）')
+    print('[PASS] connect_robot ->', fd, '(expected when no controller is reachable)')
     raise SystemExit(0)
 try:
     print('[INFO] get_library_version =', tl.get_library_version())
@@ -1668,12 +1776,13 @@ try:
 finally:
     try: tl.disconnect_robot(fd)
     except Exception: pass
-"@
-$code2 | & cmd /c "$py -"
+'@, $utf8NoBom)
+& $pyExe @pyArgs "$l3" "$pylib" "$toSec" "$target" "$Port"
 if ($LASTEXITCODE -eq 0) { Ok "L3 通过" } else { Bad "L3 失败" }
 
 Write-Host ""
 Write-Host "===== 汇总 ====="
+Remove-Item -Recurse -Force $probeDir -ErrorAction SilentlyContinue
 if ($fail -eq 0) { Write-Host "[PASS] L1/L2/L3 全部通过"; exit 0 }
 Write-Host "[FAIL] $fail 项失败"
 exit 1
@@ -2631,15 +2740,26 @@ if [ -z "$ROOT" ]; then
 fi
 ROOT="$(cd "$ROOT" && pwd)"
 
-PY=""
-for c in python3.10 python3; do
-  if command -v "$c" >/dev/null 2>&1; then
-    v="$("$c" -c 'import sys;print("%d.%d"%sys.version_info[:2])' 2>/dev/null)"
-    if [ "$v" = "3.10" ]; then PY="$c"; break; fi
-    [ -z "$PY" ] && PY="$c"
+PYBIN=""
+# 优先 3.10（与 SDK 绑定一致），没有时退而使用任意可运行的 python3。
+# selfcheck 只做文本类检查（清单/版本/一致性/坏链/索引），不需要 3.10；
+# 真正需要 3.10 的是 probe_api.py 与 check_build_*.sh 的绑定导入那一段。
+for c in "py -3.10" python3.10 python3 python; do
+  if command -v "${c%% *}" >/dev/null 2>&1; then
+    if $c -c 'import sys; sys.exit(0 if sys.version_info >= (3, 8) else 1)' >/dev/null 2>&1; then
+      PYBIN="$c"; break
+    fi
   fi
 done
-if [ -z "$PY" ]; then echo "[FAIL] 找不到 python3"; exit 1; fi
+if [ -z "$PYBIN" ]; then
+  echo "[FAIL] 找不到可用的 Python 3.8+（Python 3.10 仅绑定导入/探针需要）"
+  exit 1
+fi
+PY() { $PYBIN "$@"; }
+echo "python : $PYBIN -> $($PYBIN -c 'import sys;print(sys.executable)' 2>/dev/null)"
+if ! $PYBIN -c 'import sys; sys.exit(0 if sys.version_info[:2] == (3, 10) else 1)' 2>/dev/null; then
+  echo "[WARN] 当前 Python 不是 3.10：selfcheck 可继续，但 probe_api.py / 绑定导入需 3.10"
+fi
 
 SCRIPTS="$(cd "$(dirname "$0")" && pwd)"
 KIT="$ROOT/03-SKILL技能包"
@@ -2659,28 +2779,28 @@ run() {
 }
 
 if [ -f "$KIT/_维护/gen_manifest.py" ]; then
-  run "技能包清单" "$PY" "$KIT/_维护/gen_manifest.py" --check
+  run "技能包清单" PY "$KIT/_维护/gen_manifest.py" --check
 else
   echo "[INFO] 未找到 gen_manifest.py（独立使用技能包时跳过清单核对）"
 fi
 
-run "版本核对" "$PY" "$SCRIPTS/check_versions.py" --root "$ROOT"
-run "文档一致性" "$PY" "$SCRIPTS/check_docs_consistency.py" --root "$ROOT"
-run "坏链检查" "$PY" "$SCRIPTS/check_links.py" --root "$ROOT"
+run "版本核对" PY "$SCRIPTS/check_versions.py" --root "$ROOT"
+run "文档一致性" PY "$SCRIPTS/check_docs_consistency.py" --root "$ROOT"
+run "坏链检查" PY "$SCRIPTS/check_links.py" --root "$ROOT"
 
 if [ -f "$ROOT/.tl-devkit/doc-index.jsonl" ]; then
-  run "索引过期检查" "$PY" "$SCRIPTS/gen_doc_index.py" --root "$ROOT" --check-stale
+  run "索引过期检查" PY "$SCRIPTS/gen_doc_index.py" --root "$ROOT" --check-stale
 else
   echo
   echo "[INFO] 无文档索引，跳过过期检查（可 gen_doc_index.py --build）"
 fi
 
 if [ -f "$KIT/_维护/run_evals.py" ]; then
-  run "金标准问答" "$PY" "$KIT/_维护/run_evals.py" --root "$ROOT"
+  run "金标准问答" PY "$KIT/_维护/run_evals.py" --root "$ROOT"
 fi
 
 if [ "$WITH_INDEX" -eq 1 ]; then
-  run "文档索引重建" "$PY" "$SCRIPTS/gen_doc_index.py" --root "$ROOT" --build
+  run "文档索引重建" PY "$SCRIPTS/gen_doc_index.py" --root "$ROOT" --build
 fi
 
 echo

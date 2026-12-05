@@ -34,15 +34,26 @@ if [ -z "$ROOT" ]; then
 fi
 ROOT="$(cd "$ROOT" && pwd)"
 
-PY=""
-for c in python3.10 python3; do
-  if command -v "$c" >/dev/null 2>&1; then
-    v="$("$c" -c 'import sys;print("%d.%d"%sys.version_info[:2])' 2>/dev/null)"
-    if [ "$v" = "3.10" ]; then PY="$c"; break; fi
-    [ -z "$PY" ] && PY="$c"
+PYBIN=""
+# 优先 3.10（与 SDK 绑定一致），没有时退而使用任意可运行的 python3。
+# selfcheck 只做文本类检查（清单/版本/一致性/坏链/索引），不需要 3.10；
+# 真正需要 3.10 的是 probe_api.py 与 check_build_*.sh 的绑定导入那一段。
+for c in "py -3.10" python3.10 python3 python; do
+  if command -v "${c%% *}" >/dev/null 2>&1; then
+    if $c -c 'import sys; sys.exit(0 if sys.version_info >= (3, 8) else 1)' >/dev/null 2>&1; then
+      PYBIN="$c"; break
+    fi
   fi
 done
-if [ -z "$PY" ]; then echo "[FAIL] 找不到 python3"; exit 1; fi
+if [ -z "$PYBIN" ]; then
+  echo "[FAIL] 找不到可用的 Python 3.8+（Python 3.10 仅绑定导入/探针需要）"
+  exit 1
+fi
+PY() { $PYBIN "$@"; }
+echo "python : $PYBIN -> $($PYBIN -c 'import sys;print(sys.executable)' 2>/dev/null)"
+if ! $PYBIN -c 'import sys; sys.exit(0 if sys.version_info[:2] == (3, 10) else 1)' 2>/dev/null; then
+  echo "[WARN] 当前 Python 不是 3.10：selfcheck 可继续，但 probe_api.py / 绑定导入需 3.10"
+fi
 
 SCRIPTS="$(cd "$(dirname "$0")" && pwd)"
 KIT="$ROOT/03-SKILL技能包"
@@ -62,28 +73,28 @@ run() {
 }
 
 if [ -f "$KIT/_维护/gen_manifest.py" ]; then
-  run "技能包清单" "$PY" "$KIT/_维护/gen_manifest.py" --check
+  run "技能包清单" PY "$KIT/_维护/gen_manifest.py" --check
 else
   echo "[INFO] 未找到 gen_manifest.py（独立使用技能包时跳过清单核对）"
 fi
 
-run "版本核对" "$PY" "$SCRIPTS/check_versions.py" --root "$ROOT"
-run "文档一致性" "$PY" "$SCRIPTS/check_docs_consistency.py" --root "$ROOT"
-run "坏链检查" "$PY" "$SCRIPTS/check_links.py" --root "$ROOT"
+run "版本核对" PY "$SCRIPTS/check_versions.py" --root "$ROOT"
+run "文档一致性" PY "$SCRIPTS/check_docs_consistency.py" --root "$ROOT"
+run "坏链检查" PY "$SCRIPTS/check_links.py" --root "$ROOT"
 
 if [ -f "$ROOT/.tl-devkit/doc-index.jsonl" ]; then
-  run "索引过期检查" "$PY" "$SCRIPTS/gen_doc_index.py" --root "$ROOT" --check-stale
+  run "索引过期检查" PY "$SCRIPTS/gen_doc_index.py" --root "$ROOT" --check-stale
 else
   echo
   echo "[INFO] 无文档索引，跳过过期检查（可 gen_doc_index.py --build）"
 fi
 
 if [ -f "$KIT/_维护/run_evals.py" ]; then
-  run "金标准问答" "$PY" "$KIT/_维护/run_evals.py" --root "$ROOT"
+  run "金标准问答" PY "$KIT/_维护/run_evals.py" --root "$ROOT"
 fi
 
 if [ "$WITH_INDEX" -eq 1 ]; then
-  run "文档索引重建" "$PY" "$SCRIPTS/gen_doc_index.py" --root "$ROOT" --build
+  run "文档索引重建" PY "$SCRIPTS/gen_doc_index.py" --root "$ROOT" --build
 fi
 
 echo
