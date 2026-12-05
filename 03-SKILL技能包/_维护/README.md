@@ -1,0 +1,50 @@
+# _维护 —— 本仓库内部工具（不随技能包分发）
+
+这里的文件只在 devkit 仓库里用，**不会**进入 `tl-sdk-dev/`，也不在客户拿到的技能包里。
+
+## gen_manifest.py
+
+生成并核对技能包的分发物料。
+
+```bash
+python3 gen_manifest.py --check   # 核对：清单 ↔ 磁盘 ↔ 零安装位
+python3 gen_manifest.py --pack    # 重新生成 清单/单文件版/tar.gz，并核对
+python3 gen_manifest.py --sync    # 把 tl-sdk-dev/ 同步到 .agents/skills/
+```
+
+改动技能文件后的标准动作：
+
+```bash
+python3 gen_manifest.py --sync --pack
+python3 ../tl-sdk-dev/scripts/gen_doc_index.py --build   # 索引要最后建，否则会被判过期
+```
+
+> `--pack` 会重写单文件版，而单文件版本身也在索引范围内；所以**索引必须最后重建**，
+> 否则 `selfcheck` 的"索引过期检查"会失败（这是预期行为，不是 bug）。
+
+## run_evals.py + evals/cases.json
+
+金标准问答集。自动部分只校验"文件存在 + 关键字符串还在"，
+用来防止改写或删除时把事实弄丢；**回答质量**由 `manual_points` 人工核对。
+
+```bash
+python3 run_evals.py            # 自动校验 + 打印人工核对清单
+python3 run_evals.py --list     # 只看题目
+python3 run_evals.py --verbose  # 逐条 PASS
+```
+
+新增用例时：
+
+1. 在 `evals/cases.json` 加一条，`auto` 里写「文件 + 必须出现的关键词」
+2. 关键词要选**不会自然消失**的（接口名、端口号、固定结论），不要选整句
+3. 反向题（应当拒绝的提问）加 `"expect_refusal": true`
+
+## 与 selfcheck 的关系
+
+`03-SKILL技能包/tl-sdk-dev/scripts/selfcheck.sh` 会自动调用：
+
+- `gen_manifest.py --check`（若存在）
+- `run_evals.py`（若存在）
+- 以及版本核对、文档一致性、坏链、索引过期检查
+
+CI 里也是跑这个脚本（见 `.github/workflows/selfcheck.yml`）。

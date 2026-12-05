@@ -1,7 +1,7 @@
 ---
 name: tl-sdk-dev
 description: "做天链（TL）TCB 系列协作机械臂上位机二次开发与联调排障时用：先用版本分诊确认 SDK/控制器代际，再按流程定位资料、生成代码、三级验证；连不上/上电失败/servo 无响应走排障入口。"
-version: 0.1.3
+version: 0.1.4
 author: tlibot
 platforms: [linux, windows]
 tags: [tianlian, tl, tcb, robot, sdk, 二次开发, python, cpp, devkit, agent, skill]
@@ -213,7 +213,7 @@ import tl_interface as tl
 **排查顺序**：先怀疑"返回值形态假设"与"接口时序假设"，再怀疑业务逻辑。
 
 脚本：`scripts/check_build_linux.sh` · `scripts/check_build_windows.ps1` · `scripts/probe_api.py`
-一键自检：`bash scripts/selfcheck.sh`（清单 / 版本 / 文档一致性 / 坏链）
+一键自检：`bash scripts/selfcheck.sh`（清单 / 版本 / 一致性 / 坏链 / 索引过期 / 金标准问答）
 完整 SOP：`references/verify-playbook.md`
 
 ## 第 9 步 · 交付与问题台账

@@ -3,10 +3,12 @@
 #
 # 检查项：
 #   1. 技能包清单与零安装位一致（gen_manifest.py --check）
-#   2. 版本三方核对（01-上位机 / 02-ROS2 / 版本对照表）
+#   2. 版本核对（01-上位机 / 02-ROS2 / 版本对照表）
 #   3. 头文件 ↔ pyi ↔ 手册 计数与基线一致
 #   4. Markdown 相对链接无坏链
-#   5. 文档索引可重建（默认跳过，--with-index 开启）
+#   5. 文档索引是否过期（有索引时）
+#   6. 金标准问答（若 _维护/run_evals.py 存在）
+#   7. 索引重建（默认跳过，--with-index 开启）
 #
 # 用法：
 #   bash selfcheck.sh [--root <devkit>] [--with-index]
@@ -47,10 +49,16 @@ KIT="$ROOT/03-SKILL技能包"
 FAILS=0
 
 run() {
-  local name="$1"; shift
+  local name="$1"
+  shift
   echo
   echo "== $name =="
-  if "$@"; then :; else echo "[FAIL] $name"; FAILS=$((FAILS+1)); fi
+  if "$@"; then
+    :
+  else
+    echo "[FAIL] $name"
+    FAILS=$((FAILS + 1))
+  fi
 }
 
 if [ -f "$KIT/_维护/gen_manifest.py" ]; then
@@ -63,12 +71,26 @@ run "版本核对" "$PY" "$SCRIPTS/check_versions.py" --root "$ROOT"
 run "文档一致性" "$PY" "$SCRIPTS/check_docs_consistency.py" --root "$ROOT"
 run "坏链检查" "$PY" "$SCRIPTS/check_links.py" --root "$ROOT"
 
+if [ -f "$ROOT/.tl-devkit/doc-index.jsonl" ]; then
+  run "索引过期检查" "$PY" "$SCRIPTS/gen_doc_index.py" --root "$ROOT" --check-stale
+else
+  echo
+  echo "[INFO] 无文档索引，跳过过期检查（可 gen_doc_index.py --build）"
+fi
+
+if [ -f "$KIT/_维护/run_evals.py" ]; then
+  run "金标准问答" "$PY" "$KIT/_维护/run_evals.py" --root "$ROOT"
+fi
+
 if [ "$WITH_INDEX" -eq 1 ]; then
   run "文档索引重建" "$PY" "$SCRIPTS/gen_doc_index.py" --root "$ROOT" --build
 fi
 
 echo
 echo "===== 汇总 ====="
-if [ "$FAILS" -eq 0 ]; then echo "[PASS] 自检全部通过"; exit 0; fi
+if [ "$FAILS" -eq 0 ]; then
+  echo "[PASS] 自检全部通过"
+  exit 0
+fi
 echo "[FAIL] $FAILS 项失败"
 exit 1

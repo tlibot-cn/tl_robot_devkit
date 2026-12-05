@@ -5,6 +5,7 @@
 用法：
   python gen_doc_index.py --root <devkit> --build
   python gen_doc_index.py --root <devkit> --search "servoJ 断连"
+  python gen_doc_index.py --root <devkit> --check-stale   # 索引是否落后于源文件
   python gen_doc_index.py --root <devkit> --search "CST" --top 30
 
 索引文件：<root>/.tl-devkit/doc-index.jsonl
@@ -106,16 +107,48 @@ def find_devkit_root():
     return os.path.abspath(os.path.join(os.path.dirname(__file__), "..", "..", ".."))
 
 
+def check_stale(root):
+    """索引文件是否落后于任一源文件。"""
+    idx = os.path.join(root, ".tl-devkit", "doc-index.jsonl")
+    if not os.path.exists(idx):
+        print("[INFO] 无索引，跳过过期检查（可先 --build）")
+        return 0
+    idx_mtime = os.path.getmtime(idx)
+    newest, n = 0.0, 0
+    newest_path = ""
+    with open(idx, encoding="utf-8") as fh:
+        for line in fh:
+            rec = json.loads(line)
+            p = os.path.join(root, rec["path"])
+            n += 1
+            try:
+                m = os.path.getmtime(p)
+            except OSError:
+                print("[WARN] 索引里有已删除文件：%s" % rec["path"])
+                return 1
+            if m > newest:
+                newest, newest_path = m, rec["path"]
+    if newest > idx_mtime:
+        print("[WARN] 索引已过期（最新源文件：%s）" % newest_path)
+        print("       重建：python gen_doc_index.py --root %s --build" % root)
+        return 1
+    print("[PASS] 索引未过期（%d 文件）" % n)
+    return 0
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--root", default=None)
     ap.add_argument("--build", action="store_true")
     ap.add_argument("--search", default=None)
+    ap.add_argument("--check-stale", action="store_true")
     ap.add_argument("--top", type=int, default=40)
     a = ap.parse_args()
     root = os.path.abspath(a.root or find_devkit_root())
     if a.search:
         return search(root, a.search, a.top)
+    if a.check_stale:
+        return check_stale(root)
     return build(root)
 
 

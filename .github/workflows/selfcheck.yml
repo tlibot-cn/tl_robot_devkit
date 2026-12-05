@@ -1,0 +1,29 @@
+name: selfcheck
+
+# 只跑文本类检查：不需要控制器、不需要 ROS。
+# 覆盖：技能包清单/零安装位、版本核对（SDK+ROS2）、文档一致性、坏链、金标准问答。
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  text-checks:
+    runs-on: ubuntu-22.04
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.10"
+
+      - name: 脚本语法
+        run: |
+          python -m py_compile 03-SKILL技能包/tl-sdk-dev/scripts/*.py
+          python -m py_compile 03-SKILL技能包/_维护/*.py
+
+      - name: 一键自检
+        run: bash "03-SKILL技能包/tl-sdk-dev/scripts/selfcheck.sh"
+
+      - name: 金标准问答（详细）
+        run: python "03-SKILL技能包/_维护/run_evals.py" --verbose

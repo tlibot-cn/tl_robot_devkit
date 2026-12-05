@@ -1,4 +1,4 @@
-# 天链（TL）技能包 · 单文件版（v0.1.3）
+# 天链（TL）技能包 · 单文件版（v0.1.4）
 
 > 由 `_维护/gen_manifest.py` 自动生成，勿手改。
 > 规范版本在 `tl-sdk-dev/`；本文件仅用于「一次读完」。
@@ -38,7 +38,7 @@
 ---
 name: tl-sdk-dev
 description: "做天链（TL）TCB 系列协作机械臂上位机二次开发与联调排障时用：先用版本分诊确认 SDK/控制器代际，再按流程定位资料、生成代码、三级验证；连不上/上电失败/servo 无响应走排障入口。"
-version: 0.1.3
+version: 0.1.4
 author: tlibot
 platforms: [linux, windows]
 tags: [tianlian, tl, tcb, robot, sdk, 二次开发, python, cpp, devkit, agent, skill]
@@ -250,7 +250,7 @@ import tl_interface as tl
 **排查顺序**：先怀疑"返回值形态假设"与"接口时序假设"，再怀疑业务逻辑。
 
 脚本：`scripts/check_build_linux.sh` · `scripts/check_build_windows.ps1` · `scripts/probe_api.py`
-一键自检：`bash scripts/selfcheck.sh`（清单 / 版本 / 文档一致性 / 坏链）
+一键自检：`bash scripts/selfcheck.sh`（清单 / 版本 / 一致性 / 坏链 / 索引过期 / 金标准问答）
 完整 SOP：`references/verify-playbook.md`
 
 ## 第 9 步 · 交付与问题台账
@@ -1954,6 +1954,7 @@ if __name__ == "__main__":
 用法：
   python gen_doc_index.py --root <devkit> --build
   python gen_doc_index.py --root <devkit> --search "servoJ 断连"
+  python gen_doc_index.py --root <devkit> --check-stale   # 索引是否落后于源文件
   python gen_doc_index.py --root <devkit> --search "CST" --top 30
 
 索引文件：<root>/.tl-devkit/doc-index.jsonl
@@ -2055,16 +2056,48 @@ def find_devkit_root():
     return os.path.abspath(os.path.join(os.path.dirname(__file__), "..", "..", ".."))
 
 
+def check_stale(root):
+    """索引文件是否落后于任一源文件。"""
+    idx = os.path.join(root, ".tl-devkit", "doc-index.jsonl")
+    if not os.path.exists(idx):
+        print("[INFO] 无索引，跳过过期检查（可先 --build）")
+        return 0
+    idx_mtime = os.path.getmtime(idx)
+    newest, n = 0.0, 0
+    newest_path = ""
+    with open(idx, encoding="utf-8") as fh:
+        for line in fh:
+            rec = json.loads(line)
+            p = os.path.join(root, rec["path"])
+            n += 1
+            try:
+                m = os.path.getmtime(p)
+            except OSError:
+                print("[WARN] 索引里有已删除文件：%s" % rec["path"])
+                return 1
+            if m > newest:
+                newest, newest_path = m, rec["path"]
+    if newest > idx_mtime:
+        print("[WARN] 索引已过期（最新源文件：%s）" % newest_path)
+        print("       重建：python gen_doc_index.py --root %s --build" % root)
+        return 1
+    print("[PASS] 索引未过期（%d 文件）" % n)
+    return 0
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--root", default=None)
     ap.add_argument("--build", action="store_true")
     ap.add_argument("--search", default=None)
+    ap.add_argument("--check-stale", action="store_true")
     ap.add_argument("--top", type=int, default=40)
     a = ap.parse_args()
     root = os.path.abspath(a.root or find_devkit_root())
     if a.search:
         return search(root, a.search, a.top)
+    if a.check_stale:
+        return check_stale(root)
     return build(root)
 
 
@@ -2411,10 +2444,12 @@ if __name__ == "__main__":
 #
 # 检查项：
 #   1. 技能包清单与零安装位一致（gen_manifest.py --check）
-#   2. 版本三方核对（01-上位机 / 02-ROS2 / 版本对照表）
+#   2. 版本核对（01-上位机 / 02-ROS2 / 版本对照表）
 #   3. 头文件 ↔ pyi ↔ 手册 计数与基线一致
 #   4. Markdown 相对链接无坏链
-#   5. 文档索引可重建（默认跳过，--with-index 开启）
+#   5. 文档索引是否过期（有索引时）
+#   6. 金标准问答（若 _维护/run_evals.py 存在）
+#   7. 索引重建（默认跳过，--with-index 开启）
 #
 # 用法：
 #   bash selfcheck.sh [--root <devkit>] [--with-index]
@@ -2455,10 +2490,16 @@ KIT="$ROOT/03-SKILL技能包"
 FAILS=0
 
 run() {
-  local name="$1"; shift
+  local name="$1"
+  shift
   echo
   echo "== $name =="
-  if "$@"; then :; else echo "[FAIL] $name"; FAILS=$((FAILS+1)); fi
+  if "$@"; then
+    :
+  else
+    echo "[FAIL] $name"
+    FAILS=$((FAILS + 1))
+  fi
 }
 
 if [ -f "$KIT/_维护/gen_manifest.py" ]; then
@@ -2471,13 +2512,27 @@ run "版本核对" "$PY" "$SCRIPTS/check_versions.py" --root "$ROOT"
 run "文档一致性" "$PY" "$SCRIPTS/check_docs_consistency.py" --root "$ROOT"
 run "坏链检查" "$PY" "$SCRIPTS/check_links.py" --root "$ROOT"
 
+if [ -f "$ROOT/.tl-devkit/doc-index.jsonl" ]; then
+  run "索引过期检查" "$PY" "$SCRIPTS/gen_doc_index.py" --root "$ROOT" --check-stale
+else
+  echo
+  echo "[INFO] 无文档索引，跳过过期检查（可 gen_doc_index.py --build）"
+fi
+
+if [ -f "$KIT/_维护/run_evals.py" ]; then
+  run "金标准问答" "$PY" "$KIT/_维护/run_evals.py" --root "$ROOT"
+fi
+
 if [ "$WITH_INDEX" -eq 1 ]; then
   run "文档索引重建" "$PY" "$SCRIPTS/gen_doc_index.py" --root "$ROOT" --build
 fi
 
 echo
 echo "===== 汇总 ====="
-if [ "$FAILS" -eq 0 ]; then echo "[PASS] 自检全部通过"; exit 0; fi
+if [ "$FAILS" -eq 0 ]; then
+  echo "[PASS] 自检全部通过"
+  exit 0
+fi
 echo "[FAIL] $FAILS 项失败"
 exit 1
 ```

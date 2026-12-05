@@ -3,8 +3,9 @@
 """维护脚本：生成《文件清单与校验值》与《单文件版》，核对零安装位，可选打包。
 
 用法：
-  python3 gen_manifest.py --check     # 只核对（清单/单文件/零安装位）
+  python3 gen_manifest.py --check     # 只核对（清单/零安装位）
   python3 gen_manifest.py --pack      # 重新生成清单+单文件+tar.gz 并核对
+  python3 gen_manifest.py --sync      # 把规范目录同步到零安装位
 
 约定：
 - 规范路径：03-SKILL技能包/tl-sdk-dev/
@@ -153,6 +154,17 @@ def pack():
     print("[PASS] 打包 -> %s（%d 字节，%s）" % (TARBALL, n, d))
 
 
+def sync_zero():
+    """把规范目录整体同步到零安装位（先删后拷，忽略缓存）。"""
+    import shutil
+    if os.path.isdir(ZERO):
+        shutil.rmtree(ZERO)
+    os.makedirs(os.path.dirname(ZERO), exist_ok=True)
+    shutil.copytree(SKILL, ZERO,
+                    ignore=shutil.ignore_patterns("__pycache__", "*.pyc"))
+    print("[PASS] 已同步到零安装位：%s" % ZERO)
+
+
 def check_zero():
     if not os.path.isdir(ZERO):
         print("[WARN] 零安装位不存在：%s" % ZERO)
@@ -180,7 +192,11 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--check", action="store_true")
     ap.add_argument("--pack", action="store_true")
+    ap.add_argument("--sync", action="store_true",
+                    help="把规范目录同步到零安装位")
     a = ap.parse_args()
+    if a.sync:
+        sync_zero()
     if a.pack:
         pack()
         rows = gen_manifest()
