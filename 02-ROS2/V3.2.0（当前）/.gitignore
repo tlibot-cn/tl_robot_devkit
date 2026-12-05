@@ -1,0 +1,17 @@
+﻿.vscode/
+build/
+install/
+log/
+.sisyphus/
+__pycache__/
+.gitnexus
+.opencode/
+.cache/
+compile_commands.json
+.clangd
+scripts/workspace_measure/results
+scripts/sphere_ik_bench_results
+scripts/arc_plan_results
+
+hetest*
+scripts/flange_jog_results
