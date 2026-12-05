@@ -115,7 +115,8 @@ def gen_manifest():
         d, n = digest(TARBALL)
         lines.append("- `tl-robot-dev.tar.gz`：%d 字节，SHA256前12=`%s`（解包即得 `tl-robot-dev/`）" % (n, d))
     lines.append("- `tl-robot-dev-单文件版.md`：全部内容合并（只想读不想装时用）")
-    with open(MANIFEST, "w", encoding="utf-8") as fh:
+    # 显式 newline="\n"：Windows 下文本模式会写 CRLF，与 Linux/CI 生成物不一致
+    with open(MANIFEST, "w", encoding="utf-8", newline="\n") as fh:
         fh.write("\n".join(lines) + "\n")
     print("[PASS] 清单 -> %s（%d 文件）" % (MANIFEST, len(rows)))
     return rows
@@ -142,7 +143,7 @@ def gen_single(rows):
             out.write("```%s\n%s\n```\n" % (lang, body.rstrip()))
         else:
             out.write(body)
-    with open(SINGLE, "w", encoding="utf-8") as fh:
+    with open(SINGLE, "w", encoding="utf-8", newline="\n") as fh:
         fh.write(out.getvalue())
     print("[PASS] 单文件版 -> %s" % SINGLE)
 
