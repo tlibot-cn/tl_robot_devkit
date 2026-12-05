@@ -16,6 +16,9 @@
 | `log_issue.py` | 写本地问题台账（自动脱敏、不联网） | Python 3 |
 | `baseline.json` | `check_docs_consistency.py` 的基线（自动生成，勿手改） | — |
 
+> **实测状态**：Linux 脚本已实测（Ubuntu 22.04 + Python 3.10）；
+> `check_build_windows.ps1` **未在 Windows 实机验证**（截至 2026-12-05），首次使用请记录差异。
+
 ## 常用命令
 
 ```bash

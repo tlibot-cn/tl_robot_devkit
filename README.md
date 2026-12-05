@@ -58,6 +58,23 @@ tl.disconnect_robot(sock)
 Python 绑定是**自包含单模块**（`_tl_host`），不需要额外加载 `libtl_host.so`；但解释器必须是 **3.10**
 （扩展模块标签为 `cpython-310`）。
 
+## 克隆与体积
+
+仓库约 **250 MB**（主要是 ROS2 的 mesh 与三平台 SDK 库）。只想要部分内容时：
+
+```bash
+# 只要最新一次提交
+git clone --depth 1 <仓库地址> tl_robot_devkit
+
+# 只取上位机 SDK + 技能包（不拉 ROS2 的 mesh）
+git clone --depth 1 --filter=blob:none --sparse <仓库地址> tl_robot_devkit
+cd tl_robot_devkit
+git sparse-checkout set 00-总览 01-上位机 03-SKILL技能包 .agents
+```
+
+> 稀疏检出后 `02-ROS2/` 不存在，`selfcheck.sh` 会提示“无 02-ROS2/V*”（属预期，不报错）。
+> 只要技能包本身时，可直接用 `03-SKILL技能包/tl-sdk-dev.tar.gz` 或单文件版。
+
 ## 用 AI 助手开发
 
 - 技能本体：`03-SKILL技能包/tl-sdk-dev/`（`SKILL.md` + `references/` + `scripts/` + `assets/`）

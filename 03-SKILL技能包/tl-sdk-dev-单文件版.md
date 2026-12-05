@@ -1,4 +1,4 @@
-# 天链（TL）技能包 · 单文件版（v0.1.4）
+# 天链（TL）技能包 · 单文件版（v0.1.5）
 
 > 由 `_维护/gen_manifest.py` 自动生成，勿手改。
 > 规范版本在 `tl-sdk-dev/`；本文件仅用于「一次读完」。
@@ -38,7 +38,7 @@
 ---
 name: tl-sdk-dev
 description: "做天链（TL）TCB 系列协作机械臂上位机二次开发与联调排障时用：先用版本分诊确认 SDK/控制器代际，再按流程定位资料、生成代码、三级验证；连不上/上电失败/servo 无响应走排障入口。"
-version: 0.1.4
+version: 0.1.5
 author: tlibot
 platforms: [linux, windows]
 tags: [tianlian, tl, tcb, robot, sdk, 二次开发, python, cpp, devkit, agent, skill]
@@ -1190,6 +1190,9 @@ cat 01-上位机/v3.2.0（当前）/03-文档/CHANGELOG.md | head -6
 | `log_issue.py` | 写本地问题台账（自动脱敏、不联网） | Python 3 |
 | `baseline.json` | `check_docs_consistency.py` 的基线（自动生成，勿手改） | — |
 
+> **实测状态**：Linux 脚本已实测（Ubuntu 22.04 + Python 3.10）；
+> `check_build_windows.ps1` **未在 Windows 实机验证**（截至 2026-12-05），首次使用请记录差异。
+
 ## 常用命令
 
 ```bash
@@ -1415,6 +1418,9 @@ exit 1
 #   powershell -ExecutionPolicy Bypass -File check_build_windows.ps1 -Root <devkit> -Ip 192.168.1.13
 #
 # 退出码：0 全通过；1 有失败；2 环境不满足
+#
+# 状态（2026-12-05）：**尚未在 Windows 实机验证**。
+# 首次使用时若结果异常，请把差异写进 .tl-devkit/问题台账.md（模板见 references/feedback.md）。
 
 param(
     [string]$Root = "",

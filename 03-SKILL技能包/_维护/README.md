@@ -22,6 +22,19 @@ python3 ../tl-sdk-dev/scripts/gen_doc_index.py --build   # 索引要最后建，
 > `--pack` 会重写单文件版，而单文件版本身也在索引范围内；所以**索引必须最后重建**，
 > 否则 `selfcheck` 的"索引过期检查"会失败（这是预期行为，不是 bug）。
 
+## bump_version.py
+
+一条命令升级版本号，避免手改漏改。
+
+```bash
+python3 bump_version.py --skill 0.1.5 --devkit 0.2.3 --date 2026-12-05
+python3 bump_version.py --skill 0.1.5 --dry-run    # 只看会改哪几处
+```
+
+- 只改 5 处固定位置；任一匹配不到或匹配到多次就**中止**（不批量替换）
+- 加 `--pack` 会顺带同步零安装位、重生成物料并重建索引
+- **更新日志章节仍需人工写**（脚本不生成内容）
+
 ## run_evals.py + evals/cases.json
 
 金标准问答集。自动部分只校验"文件存在 + 关键字符串还在"，

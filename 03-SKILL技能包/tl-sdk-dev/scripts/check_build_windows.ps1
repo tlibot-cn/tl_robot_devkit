@@ -6,6 +6,9 @@
 #   powershell -ExecutionPolicy Bypass -File check_build_windows.ps1 -Root <devkit> -Ip 192.168.1.13
 #
 # 退出码：0 全通过；1 有失败；2 环境不满足
+#
+# 状态（2026-12-05）：**尚未在 Windows 实机验证**。
+# 首次使用时若结果异常，请把差异写进 .tl-devkit/问题台账.md（模板见 references/feedback.md）。
 
 param(
     [string]$Root = "",
