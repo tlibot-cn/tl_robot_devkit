@@ -1,0 +1,26 @@
+# 统一换行：仓库内文本一律存 LF，检出也一律 LF。
+# 原因：技能包的《文件清单与校验值》按字节/SHA256 校验，若 Windows(CRLF) 与 Linux(LF)
+# 不一致，同一份代码在两个平台上会算出不同哈希，CI 与本机结果互不认账。
+* text=auto eol=lf
+
+# 二进制：禁止任何换行/编码转换（否则会损坏产物）
+*.pyd   binary
+*.dll   binary
+*.lib   binary
+*.pdb   binary
+*.exp   binary
+*.so    binary
+*.a     binary
+*.exe   binary
+*.png   binary
+*.jpg   binary
+*.jpeg  binary
+*.gif   binary
+*.ico   binary
+*.pdf   binary
+*.zip   binary
+*.gz    binary
+*.7z    binary
+*.docx  binary
+*.xlsx  binary
+*.pptx  binary
