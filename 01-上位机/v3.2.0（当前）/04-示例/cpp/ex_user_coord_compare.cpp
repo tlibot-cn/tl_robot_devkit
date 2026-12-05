@@ -20,7 +20,7 @@
  *     robot_movej 会返回失败，请调整初始位姿重试。
  *   - 本示例未启用工具手（toolNum=0，TCP 即法兰中心），如需带工具请修改 kToolNum。
  * @note 运行步骤
- *       编译: cd examples/cpp && cmake --preset linux-native && cmake --build --preset linux-native
+ *       编译: cd 04-示例/cpp && cmake --preset linux-native && cmake --build --preset linux-native
  *       运行: ./build/linux-native/ex_user_coord_compare
  */
 

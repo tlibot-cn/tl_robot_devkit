@@ -9,7 +9,7 @@
  *   - 位置/速度/力矩/加(减)速度取值均为 0x00~0xFF，位置 0x00=夹紧 0xFF=完全张开
  *   - 夹爪会真实动作：运行前请确保夹爪空闲、指间无物体
  * @note 运行步骤
- *       编译: cd examples/cpp && cmake --preset linux-native && cmake --build --preset linux-native
+ *       编译: cd 04-示例/cpp && cmake --preset linux-native && cmake --build --preset linux-native
  *       运行: ./build/linux-native/ex_omnipicker_claw
  *       对照: ../py/ex_omnipicker_claw.py（Python 版示例）
  */

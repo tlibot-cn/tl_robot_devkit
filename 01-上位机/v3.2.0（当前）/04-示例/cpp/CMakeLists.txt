@@ -2,7 +2,7 @@
 # TL Robot Arm SDK — C++ 示例
 #
 # 双模式支持:
-#   1. 独立构建: cd examples/cpp && cmake --preset linux-native
+#   1. 独立构建: cd 04-示例/cpp && cmake --preset linux-native
 #   2. 子目录模式: 从根 CMakeLists.txt add_subdirectory
 # ============================================================
 
@@ -34,6 +34,41 @@ else()
 endif()
 
 # ============================================================
+# SDK 目录定位（兼容两种布局，避免只能编 install/ 分发包）
+#   A. 分发包(install/):  include/            + lib/windows | lib/linux/x86|arm64
+#   B. devkit 仓期：        01-头文件/include   + 02-库文件/windows | linux-x86|arm64
+# 可用 -DTL_SDK_INCLUDE=<...>/include -DTL_SDK_LIB=<...>/windows 显式覆盖
+# ============================================================
+if(NOT TL_SDK_INCLUDE)
+    if(EXISTS "${PROJ_ROOT}/include/tl_api.h")
+        set(TL_SDK_INCLUDE "${PROJ_ROOT}/include")
+    elseif(EXISTS "${PROJ_ROOT}/01-头文件/include/tl_api.h")
+        set(TL_SDK_INCLUDE "${PROJ_ROOT}/01-头文件/include")
+    else()
+        set(TL_SDK_INCLUDE "${PROJ_ROOT}/include")   # 子目录模式由父工程提供
+    endif()
+endif()
+
+if(NOT TL_SDK_LIB)
+    if(WIN32)
+        set(_TL_LIB_CANDS "${PROJ_ROOT}/lib/windows" "${PROJ_ROOT}/02-库文件/windows")
+    elseif(CMAKE_SYSTEM_PROCESSOR MATCHES "^(aarch64|arm64)")
+        set(_TL_LIB_CANDS "${PROJ_ROOT}/lib/linux/arm64" "${PROJ_ROOT}/02-库文件/linux-arm64")
+    else()
+        set(_TL_LIB_CANDS "${PROJ_ROOT}/lib/linux/x86" "${PROJ_ROOT}/02-库文件/linux-x86")
+    endif()
+    foreach(_c ${_TL_LIB_CANDS})
+        if(EXISTS "${_c}")
+            set(TL_SDK_LIB "${_c}")
+            break()
+        endif()
+    endforeach()
+endif()
+
+message(STATUS "TL SDK include: ${TL_SDK_INCLUDE}")
+message(STATUS "TL SDK lib    : ${TL_SDK_LIB}")
+
+# ============================================================
 # 目标定义（仅在独立构建模式下）
 # ============================================================
 if(STANDALONE_BUILD)
@@ -59,22 +94,25 @@ if(STANDALONE_BUILD)
             set(PLATFORM_LIBS pthread)
         endif()
     else()
-        # 分发包模式: install/ 分发包无 src/ 目录，链接 lib/<platform>/ 预编译动态库
+        # 预编译库模式: 没有 src/ 时直接链接 TL_SDK_LIB 下的动态库
         set(HAS_TL_HOST_SOURCE FALSE)
+        if(NOT TL_SDK_LIB)
+            message(FATAL_ERROR "找不到 SDK 库目录，请用 -DTL_SDK_LIB=<...>/02-库文件/windows 指定")
+        endif()
         if(WIN32)
-            set(_TL_HOST_LIB_FILE "${PROJ_ROOT}/lib/windows/tl_host.dll")
-            if(NOT EXISTS "${_TL_HOST_LIB_FILE}" OR NOT EXISTS "${PROJ_ROOT}/lib/windows/tl_host.lib")
-                message(FATAL_ERROR "分发包缺少 Windows 动态库: lib/windows/tl_host.dll / tl_host.lib")
+            set(_TL_HOST_LIB_FILE "${TL_SDK_LIB}/tl_host.dll")
+            if(NOT EXISTS "${_TL_HOST_LIB_FILE}" OR NOT EXISTS "${TL_SDK_LIB}/tl_host.lib")
+                message(FATAL_ERROR "缺少 Windows 动态库: ${TL_SDK_LIB}/tl_host.dll / tl_host.lib")
             endif()
             add_library(tl_host SHARED IMPORTED)
             set_target_properties(tl_host PROPERTIES
                 IMPORTED_LOCATION "${_TL_HOST_LIB_FILE}"
-                IMPORTED_IMPLIB   "${PROJ_ROOT}/lib/windows/tl_host.lib"
+                IMPORTED_IMPLIB   "${TL_SDK_LIB}/tl_host.lib"
             )
         else()
-            set(_TL_HOST_LIB_FILE "${PROJ_ROOT}/lib/${PLATFORM_DIR}/libtl_host.so")
+            set(_TL_HOST_LIB_FILE "${TL_SDK_LIB}/libtl_host.so")
             if(NOT EXISTS "${_TL_HOST_LIB_FILE}")
-                message(FATAL_ERROR "分发包缺少动态库: ${_TL_HOST_LIB_FILE}")
+                message(FATAL_ERROR "缺少动态库: ${_TL_HOST_LIB_FILE}")
             endif()
             add_library(tl_host SHARED IMPORTED)
             set_target_properties(tl_host PROPERTIES
@@ -174,7 +212,7 @@ endfunction()
 # ============================================================
 function(add_sdk_example name source)
     add_executable(${name} ${source})
-    target_include_directories(${name} PRIVATE ${PROJ_ROOT}/include)
+    target_include_directories(${name} PRIVATE ${TL_SDK_INCLUDE})
     target_link_libraries(${name} PRIVATE tl_host)
     configure_example_runtime(${name})
 endfunction()
@@ -184,7 +222,7 @@ endfunction()
 # ============================================================
 function(add_extension_example name source)
     add_executable(${name} ${source})
-    target_include_directories(${name} PRIVATE ${PROJ_ROOT}/include)
+    target_include_directories(${name} PRIVATE ${TL_SDK_INCLUDE})
     target_link_libraries(${name} PRIVATE tl_host)
     configure_example_runtime(${name})
 endfunction()
@@ -194,7 +232,7 @@ endfunction()
 # ============================================================
 function(add_admittance_example name source)
     add_executable(${name} ${source})
-    target_include_directories(${name} PRIVATE ${PROJ_ROOT}/include)
+    target_include_directories(${name} PRIVATE ${TL_SDK_INCLUDE})
     target_link_libraries(${name} PRIVATE tl_host)
     configure_example_runtime(${name})
 endfunction()

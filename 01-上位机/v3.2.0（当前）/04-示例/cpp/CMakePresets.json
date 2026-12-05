@@ -25,8 +25,7 @@
         {
             "name": "windows-x86",
             "displayName": "Windows x86_64",
-            "description": "Windows x86_64 编译（Visual Studio 18 2026）",
-            "generator": "Visual Studio 18 2026",
+            "description": "Windows x86_64 编译（不写死版本，自动使用本机已安装的最新 Visual Studio 生成器）",
             "binaryDir": "${sourceDir}/build/windows-x86",
             "architecture": {
                 "value": "x64",

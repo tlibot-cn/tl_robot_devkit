@@ -19,7 +19,7 @@ ex_teleop_f710_servoj.py
 
 @note 运行步骤
        运行: export LD_LIBRARY_PATH=lib/x86:$LD_LIBRARY_PATH
-            python3 examples/py/ex_teleop_f710_servoj.py
+            python3 04-示例/py/ex_teleop_f710_servoj.py
 
 @note 操作方式
        首次使用: 按 **Start** 键激活控制
@@ -46,7 +46,7 @@ import signal
 from typing import List
 
 _script_dir = os.path.dirname(os.path.abspath(__file__))
-# 脚本位于 examples/py/，项目根目录为 tl_sdk/
+# 脚本位于 04-示例/py/，项目根目录为 tl_sdk/
 _project_root = os.path.dirname(os.path.dirname(_script_dir))
 
 # 添加 SDK Python 绑定路径
@@ -59,11 +59,11 @@ import sdl2
 # 使用上面已定义的 _script_dir 构建 SDK Python 绑定的绝对路径
 # 自动检测平台，添加对应 SDK Python 绑定路径
 if platform.system() == "Windows":
-    sys.path.append(os.path.join(_script_dir, "../../lib/windows/python"))
+    sys.path.append(os.path.join(_script_dir, "../../02-库文件/windows/python"))
 elif platform.machine() in ("aarch64", "arm64"):
-    sys.path.append(os.path.join(_script_dir, "../../lib/linux/arm64/python"))
+    sys.path.append(os.path.join(_script_dir, "../../02-库文件/linux-arm64/python"))
 else:
-    sys.path.append(os.path.join(_script_dir, "../../lib/linux/x86/python"))
+    sys.path.append(os.path.join(_script_dir, "../../02-库文件/linux-x86/python"))
 from tl_interface import (
     SUCCESS, OPERATION_NOT_ALLOWED, VectorDouble, ServoState, RobotMode,
     connect_robot, disconnect_robot,

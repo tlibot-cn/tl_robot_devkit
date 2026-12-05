@@ -18,7 +18,7 @@
  *   - Ctrl+C 退出程序；Back+Start 暂停/恢复机械臂
  *
  * @note 运行步骤
- *       编译: cd examples/cpp/build && cmake .. && make
+ *       编译: cd build && cmake .. && make
  *       链接动态库: export LD_LIBRARY_PATH=lib/x86:$LD_LIBRARY_PATH
  *       运行: ./ex_teleop_f710_servoj
  *

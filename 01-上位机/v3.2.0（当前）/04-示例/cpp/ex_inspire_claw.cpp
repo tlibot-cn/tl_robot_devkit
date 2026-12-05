@@ -9,7 +9,7 @@
  *   - 夹爪会真实动作：默认测试序列首位置 0 为全闭合，运行前请确保夹爪空闲、
  *     指间无物体
  * @note 运行步骤
- *       编译: cd examples/cpp/build && cmake .. && make
+ *       编译: cd build && cmake .. && make
  *       运行: ./ex_inspire_claw
  */
 #include <chrono>

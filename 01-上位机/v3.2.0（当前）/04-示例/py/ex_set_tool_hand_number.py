@@ -16,9 +16,9 @@ import time
 
 _script_dir = os.path.dirname(os.path.abspath(__file__))
 if platform.system() == "Windows":
-    sys.path.append(os.path.join(_script_dir, "../../lib/windows/python"))
+    sys.path.append(os.path.join(_script_dir, "../../02-库文件/windows/python"))
 else:
-    sys.path.append(os.path.join(_script_dir, "../../lib/linux/x86/python"))
+    sys.path.append(os.path.join(_script_dir, "../../02-库文件/linux-x86/python"))
 
 from tl_interface import *
 

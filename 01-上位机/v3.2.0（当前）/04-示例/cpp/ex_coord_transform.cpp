@@ -8,7 +8,7 @@
  *   - 需要控制器连接正常、已上电
  *   - 可用命令行参数 -ip 指定控制器 IP（默认 192.168.1.13）
  * @note 运行步骤
- *       编译: cd examples/cpp && cmake --preset linux-native && cmake --build --preset linux-native
+ *       编译: cd 04-示例/cpp && cmake --preset linux-native && cmake --build --preset linux-native
  *       运行: ./build/linux-native/ex_coord_transform
  */
 

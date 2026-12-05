@@ -21,11 +21,11 @@ import time
 _script_dir = os.path.dirname(os.path.abspath(__file__))
 # 自动检测平台，添加对应 SDK Python 绑定路径
 if platform.system() == "Windows":
-    sys.path.append(os.path.join(_script_dir, "../../lib/windows/python"))
+    sys.path.append(os.path.join(_script_dir, "../../02-库文件/windows/python"))
 elif platform.machine() in ("aarch64", "arm64"):
-    sys.path.append(os.path.join(_script_dir, "../../lib/linux/arm64/python"))
+    sys.path.append(os.path.join(_script_dir, "../../02-库文件/linux-arm64/python"))
 else:
-    sys.path.append(os.path.join(_script_dir, "../../lib/linux/x86/python"))
+    sys.path.append(os.path.join(_script_dir, "../../02-库文件/linux-x86/python"))
 
 from tl_interface import *
 

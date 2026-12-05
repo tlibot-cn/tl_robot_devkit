@@ -14,7 +14,7 @@
  *
  * @attention 需要六维力传感器正常连接
  * @note 运行步骤
- *       编译: cd examples/cpp && cmake --preset linux-native && cmake --build
+ *       编译: cd 04-示例/cpp && cmake --preset linux-native && cmake --build
  *       运行: ./build/linux-native/ex_constant_force
  */
 

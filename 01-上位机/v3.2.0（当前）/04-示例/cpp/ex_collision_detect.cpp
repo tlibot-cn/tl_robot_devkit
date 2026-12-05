@@ -13,7 +13,7 @@
  *          碰撞瞬间机械臂会急停，请务必控制阻挡力度与运动速度（示例已用 10% 低速），
  *          并确认机械臂周围无人员/贵重设备，防止碰撞造成损伤
  * @note 运行步骤
- *       编译: cd examples/cpp && cmake --preset linux-native && cmake --build --preset linux-native
+ *       编译: cd 04-示例/cpp && cmake --preset linux-native && cmake --build --preset linux-native
  *       运行: ./build/linux-native/ex_collision_detect
  *       运行中: 程序提示"请阻挡机械臂"后，用手或软质障碍物轻挡机械臂运动路径即可触发碰撞，
  *               碰撞触发后程序自动清除错误并重新上电

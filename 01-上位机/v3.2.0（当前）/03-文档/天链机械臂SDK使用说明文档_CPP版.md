@@ -286,11 +286,13 @@
 using namespace tl;  // 或显式 tl:: 前缀
 ```
 
-编译时把 `include/` 加入头文件包含路径，并链接目标平台目录下的 `libtl_host.so`（Linux）/ `tl_host.lib`（Windows）。
+编译时把 `01-头文件/include/` 加入头文件包含路径，并链接 `02-库文件/<平台>/` 下的 `libtl_host.so`（Linux）/ `tl_host.lib`（Windows）。
+
+> 若使用 install 分发包布局，则对应为 `include/` 与 `lib/<平台>/`。
 
 ## 3.2 推荐构建方式：CMake Presets
 
-工程提供 `CMakePresets.json`，一键配置和编译：
+工程提供 `CMakePresets.json`，一键配置和编译。**以下命令需在 `04-示例/cpp/` 目录下执行**（preset 的源码目录即此目录）：
 
 **Linux x86_64：**
 
@@ -320,34 +322,36 @@ cmake --build --preset windows-x86
 **Linux：**
 
 ```bash
-g++ -std=c++17 my_program.cpp -o my_program -I./include ./lib/linux/x86/libtl_host.so -lpthread
-export LD_LIBRARY_PATH=lib/linux/x86:$LD_LIBRARY_PATH
+g++ -std=c++17 my_program.cpp -o my_program -I"01-头文件/include" "02-库文件/linux-x86/libtl_host.so" -lpthread
+export LD_LIBRARY_PATH="02-库文件/linux-x86:$LD_LIBRARY_PATH"
 ./my_program
 ```
 
 **Windows（MSVC）：**
 
 ```powershell
-cl /EHsc /std:c++17 my_program.cpp /I.\include .\lib\windows\tl_host.lib
+cl /EHsc /std:c++17 /utf-8 my_program.cpp /I"01-头文件\include" "02-库文件\windows\tl_host.lib"
 ```
+
+> `/utf-8` 建议必加：SDK 头文件为 UTF-8 且含大量中文注释，缺此选项时 zh-CN 控制台会刷 C4819（开 `/WX` 则直接失败）。
 
 编译后需将 `tl_host.dll` 放在与可执行文件同一目录或 `PATH` 中。
 
 **Windows（MinGW）：**
 
 ```bash
-g++ -std=c++17 my_program.cpp -o my_program.exe -I./include ./lib/windows/tl_host.dll
+g++ -std=c++17 my_program.cpp -o my_program.exe -I"01-头文件/include" "02-库文件/windows/tl_host.dll"
 ```
 
 ## 3.4 Windows 调试版库
 
-需要在调试器中单步跟踪 SDK 内部调用时，改用 `lib/windows/debug/` 下的库（自建的调试版程序须与调试版库配套使用）：
+需要在调试器中单步跟踪 SDK 内部调用时，改用 `02-库文件/windows/debug/` 下的库（自建的调试版程序须与调试版库配套使用）：
 
 ```powershell
 cl /EHsc /MDd /Od /Zi /std:c++17 my_program.cpp /I.\include .\lib\windows\debug\tl_host.lib
 ```
 
-调试版依赖 Visual Studio 的调试运行库（仅装了 Visual Studio 的机器可用），并把同目录下的 `tl_host.pdb` 放在 `tl_host.dll` 旁，调试器才能定位到库内代码。正式发布请使用 `lib/windows/` 下的 Release 版库。Linux 平台只提供 Release 版库。
+调试版依赖 Visual Studio 的调试运行库（仅装了 Visual Studio 的机器可用），并把同目录下的 `tl_host.pdb` 放在 `tl_host.dll` 旁，调试器才能定位到库内代码。正式发布请使用 `02-库文件/windows/` 下的 Release 版库。Linux 平台只提供 Release 版库。
 
 # 四．SDK接口说明
 
@@ -2016,7 +2020,7 @@ void disable_servo(const int socket_fd)
 
 ## 4.6 六维力传感器查询接口
 **头文件：include/tl_force.h**
-**相关示例代码：examples\cpp\ex_six_axis_force.cpp、ex_six_axis_force_drag.cpp、ex_error_zero.cpp**
+**相关示例代码：04-示例\cpp\ex_six_axis_force.cpp、ex_six_axis_force_drag.cpp、ex_error_zero.cpp**
 
 ### 4.6.1 set_six_dimensional_force_communication_params - 设置六维力传感器通讯参数
 
@@ -2272,7 +2276,7 @@ void disable_servo(const int socket_fd)
 
 ## 4.7 碰撞检测接口
 **头文件：include/tl_interface.h**
-**相关示例代码：examples\cpp\ex_collision_detect.cpp**
+**相关示例代码：04-示例\cpp\ex_collision_detect.cpp**
 
 ### 4.7.1 get_collision_detection_param - 查询碰撞防护等级
 
@@ -2406,7 +2410,7 @@ void disable_servo(const int socket_fd)
 
 ## 4.8 电机与关节监控接口
 **头文件：include/tl_interface.h**
-**相关示例代码：examples\cpp\ex_info_query.cpp**
+**相关示例代码：04-示例\cpp\ex_info_query.cpp**
 
 ### 4.8.1 get_current_motor_speed - 获取各关节电机当前转速
 
@@ -2664,7 +2668,7 @@ void disable_servo(const int socket_fd)
 
 ## 4.9 作业运动控制接口
 **头文件：include/tl_job_operate.h**
-**相关示例代码：examples\cpp\ex_job_control.cpp**
+**相关示例代码：04-示例\cpp\ex_job_control.cpp**
 
 ### 4.9.1 job_create - 创建作业文件名
 
@@ -2944,7 +2948,7 @@ void disable_servo(const int socket_fd)
 
 ## 4.10 实时运动控制接口
 **头文件：include/tl_interface.h**
-**相关示例代码：examples\cpp\ex_move_control.cpp**
+**相关示例代码：04-示例\cpp\ex_move_control.cpp**
 
 ### 4.10.1 robot_movej - 关节空间运动到目标位姿
 
@@ -3118,7 +3122,7 @@ void disable_servo(const int socket_fd)
 
 ## 4.11 坐标系与用户坐标管理接口
 **头文件：include/tl_interface.h**
-**相关示例代码：examples\cpp\ex_coord_transform.cpp**
+**相关示例代码：04-示例\cpp\ex_coord_transform.cpp**
 
 ### 4.11.1 set_user_coordinate_data - 设置用户坐标
 
@@ -3551,7 +3555,7 @@ void disable_servo(const int socket_fd)
 
 ## 4.12 工具手相关接口
 **头文件：include/tl_interface.h**
-**相关示例代码：examples\cpp\ex_tool_hand_number.cpp、examples\cpp\ex_coord_tool.cpp、examples\cpp\ex_info_query.cpp**
+**相关示例代码：04-示例\cpp\ex_tool_hand_number.cpp、04-示例\cpp\ex_coord_tool.cpp、04-示例\cpp\ex_info_query.cpp**
 
 ### 4.12.1 set_tool_hand_number - 设置工具手编号
 
@@ -3799,7 +3803,7 @@ void disable_servo(const int socket_fd)
 
 ## 4.13 示教操作接口
 **头文件：include/tl_interface.h**
-**相关示例代码：examples\cpp\ex_teach_control.cpp**
+**相关示例代码：04-示例\cpp\ex_teach_control.cpp**
 
 ### 4.13.1 robot_start_jogging - 开始点动
 
@@ -3876,7 +3880,7 @@ void disable_servo(const int socket_fd)
 
 ## 4.14 全局路点管理接口
 **头文件：include/tl_interface.h**
-**相关示例代码：examples\cpp\ex_global_position.cpp**
+**相关示例代码：04-示例\cpp\ex_global_position.cpp**
 
 ### 4.14.1 set_global_position - 新增/设置全局路点
 
@@ -4093,7 +4097,7 @@ void disable_servo(const int socket_fd)
 
 ## 4.15 模式与 IO 控制接口
 **头文件：include/tl_interface.h、include/tl_io.h**
-**相关示例代码：examples\cpp\ex_digital_io.cpp、examples\cpp\ex_move_control.cpp**
+**相关示例代码：04-示例\cpp\ex_digital_io.cpp、04-示例\cpp\ex_move_control.cpp**
 
 ### 4.15.1 set_current_mode - 设置机器人模式（切换示教模式和运动模式）
 
@@ -4410,7 +4414,7 @@ void disable_servo(const int socket_fd)
 
 ## 4.16 算法接口
 **头文件：include/tl_interface.h、include/tl_utility.h**
-**相关示例代码：examples\cpp\ex_coord_transform.cpp**
+**相关示例代码：04-示例\cpp\ex_coord_transform.cpp**
 
 ### 4.16.1 get_origin_coord_to_target_coord - 坐标转换算法
 
@@ -5084,7 +5088,7 @@ void disable_servo(const int socket_fd)
 
 ## 4.17 modbus通信接口
 **头文件：include/tl_modbus.h**
-**相关示例代码：examples\cpp\ex_inspire_claw.cpp**
+**相关示例代码：04-示例\cpp\ex_inspire_claw.cpp**
 
 ### 4.17.1 modbus_set_master_parameter - 设置 Modbus RTU 主站参数
 
@@ -5447,7 +5451,7 @@ void disable_servo(const int socket_fd)
 
 ## 4.18 队列运动接口
 **头文件：include/tl_queue_operate.h**
-**相关示例代码：examples\cpp\ex_queue_motion.cpp**
+**相关示例代码：04-示例\cpp\ex_queue_motion.cpp**
 
 ### 4.18.1 queue_motion_set_status - 打开、关闭队列运动模式
 
@@ -5918,7 +5922,7 @@ void disable_servo(const int socket_fd)
 
 ## 4.19 拖拽示教与轨迹记录回放
 **头文件：include/tl_interface.h、include/tl_track.h**
-**相关示例代码：examples\cpp\ex_track_queue_drag.cpp、examples\cpp\ex_six_axis_force_drag.cpp、examples\cpp\ex_teach_control.cpp**
+**相关示例代码：04-示例\cpp\ex_track_queue_drag.cpp、04-示例\cpp\ex_six_axis_force_drag.cpp、04-示例\cpp\ex_teach_control.cpp**
 
 ### 4.19.1 set_darg_mode - 设置拖拽示教的拖拽方式
 
@@ -6510,7 +6514,7 @@ void disable_servo(const int socket_fd)
 ## 4.20 本地运动学接口（无需连接控制器）
 
 **头文件：include/tl_robot_model.h**
-**相关示例代码：examples\cpp\ex_local_kinematics.cpp**
+**相关示例代码：04-示例\cpp\ex_local_kinematics.cpp**
 
 本地运动学在 SDK 内完成正逆解算，不经控制器往返（省去一次网络往返），适合逐点逆解密集的场合（如自行插值下发伺服）。除 `make_model` 需要已连接的控制器（仅读取参数、不下发指令）外，其余接口均为**纯本地计算**：不连接控制器、不发送报文，可在任意时刻调用。**只处理机器人基坐标系（BASE）位姿**；工具手（TCP）变换由求解器内部承担（`set_tool`），工具系 / 用户系换算仍用 `convert_cartesian_coord` / `get_origin_coord_to_target_coord`。
 
@@ -7166,7 +7170,7 @@ x86_64 Release 实测单次逆解：6 轴约 3~4 µs；7 轴 S-R-S 常规位形�
 
 ## 5.1 以下功能在连接7000端口后使用
 **头文件：include/tl_servo_ext.h**
-**相关示例代码：examples\cpp\ex_servoj.cpp、ex_servo_csv.cpp、ex_servo_cst.cpp**
+**相关示例代码：04-示例\cpp\ex_servoj.cpp、ex_servo_csv.cpp、ex_servo_cst.cpp**
 
 ### 5.1.1 open_servoJ - 打开关节跟踪模式
 
@@ -7472,7 +7476,7 @@ x86_64 Release 实测单次逆解：6 轴约 3~4 µs；7 轴 S-R-S 常规位形�
 
 **头文件：include/tl_servo_ext.h**
 
-**相关示例代码：examples\cpp\ex_servo_movej.cpp、examples\cpp\ex_servo_movel.cpp**
+**相关示例代码：04-示例\cpp\ex_servo_movej.cpp、04-示例\cpp\ex_servo_movel.cpp**
 
 > **⚠️ 实验性接口**：本节接口（`open_servo_movej` / `close_servo_movej` / `open_servo_movel` / `close_servo_movel` / `servo_movej` / `servo_movel` / `wait_servo` / `cancel_servo` / `servo_busy`）为实验性接口，接口与行为可能随版本调整，生产环境使用前请充分验证。
 
@@ -7737,7 +7741,7 @@ close_servo_movej / close_servo_movel    # 关闭跟踪模式
 
 **头文件：include/tl_constant_force.h**
 
-**相关示例代码：examples\cpp\ex_constant_force.cpp**
+**相关示例代码：04-示例\cpp\ex_constant_force.cpp**
 
 > **⚠️ 实验性接口**：本节接口为实验性接口，接口与行为可能随版本调整，生产环境使用前请充分验证。
 
@@ -7939,7 +7943,7 @@ close_servo_movej / close_servo_movel    # 关闭跟踪模式
 
 # 六． 示例索引
 
-`examples/cpp/` 下每个源文件都是可直接编译运行的独立程序，覆盖一类典型使用场景；下表列出各示例覆盖的接口与适用场景。编译运行方法与完整源码见 `examples/cpp/README.md`。
+`04-示例/cpp/` 下每个源文件都是可直接编译运行的独立程序，覆盖一类典型使用场景；下表列出各示例覆盖的接口与适用场景。编译运行方法与完整源码见 `04-示例/cpp/README.md`。
 
 | 示例文件 | 覆盖接口 | 适用场景 |
 |---|---|---|

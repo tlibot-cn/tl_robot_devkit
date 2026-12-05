@@ -10,12 +10,12 @@
  *   - 100Hz 高频连续下发小步单轴目标，验证流式队列无缝衔接
  *
  * 构建:
- *   cd <tl_sdk_root>
+ *   cd <tl_sdk_root>/04-示例/cpp
  *   cmake --preset linux-native
  *   cmake --build --preset linux-native
  *
  * 运行:
- *   ./build/linux-native/examples/cpp/ex_servo_movel [-ip 192.168.1.13]
+ *   ./build/linux-native/ex_servo_movel [-ip 192.168.1.13]
  *
  * 使用说明:
  *   - 修改 OFFSET_AXIS（'x' 或 'y'）和 OFFSET_MM 以改变测试位移

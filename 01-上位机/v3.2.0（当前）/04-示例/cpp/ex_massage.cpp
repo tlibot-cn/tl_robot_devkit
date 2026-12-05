@@ -23,7 +23,7 @@
  *   - 首次运行时建议不接触表面，观察轨迹是否正常
  *   - 可用命令行参数 -ip 指定控制器 IP（默认 192.168.1.13）
  * @note 运行步骤
- *       编译: cd examples/cpp && cmake --preset linux-native && cmake --build
+ *       编译: cd 04-示例/cpp && cmake --preset linux-native && cmake --build
  *       运行: ./build/linux-native/ex_massage
  */
 

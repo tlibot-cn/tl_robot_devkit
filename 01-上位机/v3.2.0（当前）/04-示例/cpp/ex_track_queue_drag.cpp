@@ -15,7 +15,7 @@
  *     都会被拒绝连接，示例会自动等待并重试；回放结果未确认时不改动控制器文件
  * @note 运行步骤
  *       编译: cmake --preset linux-native && cmake --build --preset linux-native
- *       运行: ./build/linux-native/examples/cpp/ex_track_queue_drag [-ip 192.168.1.13]
+ *       运行: ./build/linux-native/ex_track_queue_drag [-ip 192.168.1.13]
  *             [-idir ./drag_traj]
  */
 

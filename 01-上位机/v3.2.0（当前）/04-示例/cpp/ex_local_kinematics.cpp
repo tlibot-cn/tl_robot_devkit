@@ -6,7 +6,7 @@
  *        固定臂角逆解）与 7 轴 form 分支枚举、全解枚举 ik_all / 臂角可行区间
  *        arm_angle_ranges / 臂角采样 ik_arm_angle_samples、失败状态处理。
  * @note 运行步骤
- *       编译: cd examples/cpp && cmake --preset linux-native && cmake --build --preset linux-native
+ *       编译: cd 04-示例/cpp && cmake --preset linux-native && cmake --build --preset linux-native
  *       运行: ./build/linux-native/ex_local_kinematics
  * @note 返回值：正逆解都返回 KinematicsStatus——OK / SINGULAR_WRIST / BRANCH_SWITCHED 及
  *       IKOptions 细化成功状态（各奇异类型）为成功，其余取值为失败原因（PARAM_ERR

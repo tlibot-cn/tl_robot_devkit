@@ -48,11 +48,11 @@ import yaml
 # ---- 添加 SDK Python 绑定路径 ----
 _script_dir = os.path.dirname(os.path.abspath(__file__))
 if platform.system() == "Windows":
-    sys.path.append(os.path.join(_script_dir, "../../lib/windows/python"))
+    sys.path.append(os.path.join(_script_dir, "../../02-库文件/windows/python"))
 elif platform.machine() in ("aarch64", "arm64"):
-    sys.path.append(os.path.join(_script_dir, "../../lib/linux/arm64/python"))
+    sys.path.append(os.path.join(_script_dir, "../../02-库文件/linux-arm64/python"))
 else:
-    sys.path.append(os.path.join(_script_dir, "../../lib/linux/x86/python"))
+    sys.path.append(os.path.join(_script_dir, "../../02-库文件/linux-x86/python"))
 
 from tl_interface import *
 

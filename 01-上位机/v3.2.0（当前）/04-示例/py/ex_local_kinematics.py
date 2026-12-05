@@ -31,11 +31,11 @@ from os import path
 # 基于脚本所在目录构建 SDK Python 绑定的绝对路径（与其它 Python 示例一致）
 _script_dir = path.dirname(path.abspath(__file__))
 if platform.system() == "Windows":
-    sys.path.append(path.join(_script_dir, "../../lib/windows/python"))
+    sys.path.append(path.join(_script_dir, "../../02-库文件/windows/python"))
 elif platform.machine() in ("aarch64", "arm64"):
-    sys.path.append(path.join(_script_dir, "../../lib/linux/arm64/python"))
+    sys.path.append(path.join(_script_dir, "../../02-库文件/linux-arm64/python"))
 else:
-    sys.path.append(path.join(_script_dir, "../../lib/linux/x86/python"))
+    sys.path.append(path.join(_script_dir, "../../02-库文件/linux-x86/python"))
 
 from tl_interface import *  # noqa: E402,F403
 

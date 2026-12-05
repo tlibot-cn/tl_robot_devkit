@@ -11,7 +11,7 @@
 ### Linux x86_64
 
 ```bash
-cd examples/cpp
+cd 04-示例/cpp
 
 # 配置 + 编译
 cmake --preset linux-native
@@ -27,7 +27,7 @@ build/linux-native/ex_connect
 # 安装交叉编译工具链（仅首次）
 sudo apt install gcc-aarch64-linux-gnu g++-aarch64-linux-gnu
 
-cd examples/cpp
+cd 04-示例/cpp
 
 # 配置 + 编译
 cmake --preset linux-arm64
@@ -42,7 +42,7 @@ build/linux-arm64/ex_connect
 ### Windows 编译（Visual Studio）
 
 ```powershell
-cd examples\cpp
+cd 04-示例\cpp
 
 # 配置 + 编译（Visual Studio，x64 Release）
 cmake --preset windows-x86
@@ -52,13 +52,13 @@ cmake --build --preset windows-x86
 build\windows-x86\Release\ex_connect.exe
 ```
 
-> **注意**：运行时需要确保 `lib/windows/tl_host.dll` 在可执行文件所在目录或 `PATH` 环境变量中。
+> **注意**：运行时需要确保 `02-库文件/windows/tl_host.dll` 在可执行文件所在目录或 `PATH` 环境变量中。
 > CMake 已自动将 `tl_host.dll` 拷贝到构建输出目录，无需手动处理。
 
 ### 同时编译所有平台
 
 ```bash
-cd examples/cpp
+cd 04-示例/cpp
 cmake --preset linux-native && cmake --build --preset linux-native
 cmake --preset linux-arm64 && cmake --build --preset linux-arm64
 ```
@@ -66,7 +66,7 @@ cmake --preset linux-arm64 && cmake --build --preset linux-arm64
 ## 编译（传统方式）
 
 ```bash
-cd examples/cpp/build
+cd build
 cmake ..
 make
 ```
@@ -80,7 +80,7 @@ make
 ./ex_connect
 
 # 或在项目根目录运行
-examples/cpp/build/ex_connect
+04-示例/cpp/build/ex_connect
 ```
 
 所有示例支持通过命令行参数指定控制器 IP（默认 `192.168.1.13`）：

@@ -9,7 +9,7 @@
 #         或 cmake -DSDL2_DIR=/path/to/arm64-sdl2/lib/cmake/SDL2 ...
 #
 # @usage
-#   cd examples/cpp
+#   cd 04-示例/cpp
 #   cmake --preset linux-arm64
 #   cmake --build --preset linux-arm64
 

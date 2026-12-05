@@ -275,7 +275,7 @@
 
 ## 3.1 Python 项目接入
 
-Python 绑定为自产单模块 `_tl_host`，统一入口 `tl_interface.py`（函数名与 C++ 一致，含伺服插值/恒力）。三平台 API 签名一致；把目标平台的 `lib/<平台>/python` 目录加入 `sys.path` 后即可导入，示例程序已内置下述平台自动检测逻辑：
+Python 绑定为自产单模块 `_tl_host`，统一入口 `tl_interface.py`（函数名与 C++ 一致，含伺服插值/恒力）。三平台 API 签名一致；把目标平台的 `02-库文件/<平台>/python` 目录加入 `sys.path` 后即可导入（install 分发包则为 `lib/<平台>/python`），示例程序已内置下述平台自动检测逻辑：
 
 ```python
 import sys, os, time, platform
@@ -283,12 +283,12 @@ import sys, os, time, platform
 _script_dir = os.path.dirname(os.path.abspath(__file__))
 # 自动检测平台，添加对应 SDK Python 绑定路径
 if platform.system() == "Windows":
-    sys.path.append(os.path.join(_script_dir, "lib/windows/python"))
+    sys.path.append(os.path.join(_script_dir, "02-库文件/windows/python"))
     # 绑定模块 _tl_host 已自包含（静态并入 SDK 实现），无需 tl_host.dll / add_dll_directory
 elif platform.machine() in ("aarch64", "arm64"):
-    sys.path.append(os.path.join(_script_dir, "lib/linux/arm64/python"))
+    sys.path.append(os.path.join(_script_dir, "02-库文件/linux-arm64/python"))
 else:
-    sys.path.append(os.path.join(_script_dir, "lib/linux/x86/python"))
+    sys.path.append(os.path.join(_script_dir, "02-库文件/linux-x86/python"))
 
 from tl_interface import *  # 全部 SDK API（含伺服插值/恒力）
 
@@ -317,8 +317,8 @@ disconnect_robot(sock_7000)
 
 > **⚠️ Python 版本要求**
 > `.pyd`/`.so` 扩展模块编译目标为 **Python 3.10**。
-> - Linux: `python3.10 examples/py/ex_connect.py`
-> - Windows: `py -3.10 examples\py\ex_connect.py`
+> - Linux: `python3.10 04-示例/py/ex_connect.py`
+> - Windows: `py -3.10 04-示例\py\ex_connect.py`
 
 # 四．SDK接口说明
 
@@ -396,7 +396,7 @@ Sdk接口说明提供python参考用法，具体参数类型可以在对应cpp�
 
 **头文件：include/tl_interface.h**
 
-**相关示例代码：examples/py/ex_connect.py**
+**相关示例代码：04-示例/py/ex_connect.py**
 
 ### 4.2.1 connect_robot - 创建机械臂连接控制句柄
 
@@ -572,7 +572,7 @@ ret = tl.set_controller_network_config(socket_fd, "eth0", "192.168.1.14", "192.1
 
 **头文件：include/tl_interface.h**
 
-**相关示例代码：examples/py/ex_log_download.py**
+**相关示例代码：04-示例/py/ex_log_download.py**
 
 ### 4.3.1 log_download_by_quantity - 保存日志到文件
 
@@ -7282,7 +7282,7 @@ else:
 ## 4.20 本地运动学接口（无需连接控制器）
 
 **头文件：include/tl_robot_model.h**
-**相关示例代码：examples/py/ex_local_kinematics.py**
+**相关示例代码：04-示例/py/ex_local_kinematics.py**
 
 本地运动学在 SDK 内完成正逆解算，不经控制器往返（省去一次网络往返），适合逐点逆解密集的场合（如自行插值下发伺服）。除 `make_model` 需要已连接的控制器（仅读取参数、不下发指令）外，其余接口均为**纯本地计算**：不连接控制器、不发送报文，可在任意时刻调用。**只处理机器人基坐标系（BASE）位姿**；工具手（TCP）变换由求解器内部承担（`set_tool`），工具系 / 用户系换算仍用 `convert_cartesian_coord` / `get_origin_coord_to_target_coord`。
 
@@ -7847,9 +7847,9 @@ if ret == tl.SUCCESS:
 ## 5.1 以下功能在连接7000端口后使用
 
 **头文件：include/tl_interface.h**
-**相关示例代码：examples\py\ex_servoj.py、ex_servo_csv.py、ex_servo_cst.py**
+**相关示例代码：04-示例\py\ex_servoj.py、ex_servo_csv.py、ex_servo_cst.py**
 
-**相关示例代码：examples/py/** **ex_servoj.py**
+**相关示例代码：04-示例/py/** **ex_servoj.py**
 
 ### 5.1.1 open_servoJ - 打开关节跟踪模式
 
@@ -8002,21 +8002,21 @@ _script_dir = os.path.dirname(os.path.abspath(__file__))
 
 if platform.system() == \"Windows\":
 
-    sys.path.append(os.path.join(_script_dir, \"../../lib/windows/python\"))
+    sys.path.append(os.path.join(_script_dir, \"../../02-库文件/windows/python\"))
 
 elif platform.machine() in (\"aarch64\", \"arm64\"):
 
-    sys.path.append(os.path.join(_script_dir, \"../../lib/linux/arm64/python\"))
+    sys.path.append(os.path.join(_script_dir, \"../../02-库文件/linux-arm64/python\"))
 
 else:
 
-    sys.path.append(os.path.join(_script_dir, \"../../lib/linux/x86/python\"))
+    sys.path.append(os.path.join(_script_dir, \"../../02-库文件/linux-x86/python\"))
 
 # Windows: 将 tl_host.dll 所在目录加入 DLL 搜索路径
 
 if platform.system() == \"Windows\":
 
-    _dll_dir = os.path.join(_script_dir, \"../../lib/windows\")
+    _dll_dir = os.path.join(_script_dir, \"../../02-库文件/windows\")
 
     os.add_dll_directory(_dll_dir)
 
@@ -8778,7 +8778,7 @@ while tl.servo_busy():
 
 > **⚠️ 实验性接口**：本节接口为实验性接口，接口与行为可能随版本调整，生产环境使用前请充分验证。
 
-恒力驻留控制将「读力 → 滤波 → 导纳补偿 → 逆解 → servoJ 下发」的闭环放在 SDK 后台线程中持续运行，无时长上限，由 `close_constforce()` 或安全自动停止终止。Python 侧无独立示例文件，可参考本节用法与 `examples/cpp/ex_constant_force.cpp`。
+恒力驻留控制将「读力 → 滤波 → 导纳补偿 → 逆解 → servoJ 下发」的闭环放在 SDK 后台线程中持续运行，无时长上限，由 `close_constforce()` 或安全自动停止终止。Python 侧无独立示例文件，可参考本节用法与 `04-示例/cpp/ex_constant_force.cpp`。
 
 **运行前提**：机器人已上电、已运动到接触位，且六维力传感器正常连接。
 
@@ -8972,7 +8972,7 @@ reason = tl.close_constforce()
 
 # 六． 示例索引
 
-`examples/py/` 下每个脚本都是可直接运行的独立程序，覆盖一类典型使用场景；下表列出各示例覆盖的接口与适用场景。运行方法与完整源码见 `examples/py/README.md`。
+`04-示例/py/` 下每个脚本都是可直接运行的独立程序，覆盖一类典型使用场景；下表列出各示例覆盖的接口与适用场景。运行方法与完整源码见 `04-示例/py/README.md`。
 
 | 示例文件 | 覆盖接口 | 适用场景 |
 |---|---|---|

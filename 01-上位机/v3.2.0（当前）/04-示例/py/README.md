@@ -16,36 +16,36 @@ nanobind 生成的 `tl_interface.py`（底层 `_tl_host` 模块）提供了与 C
 ### Linux (x86_64)
 
 ```bash
-cd examples/py
+cd 04-示例/py
 python3.10 ex_connect.py
 ```
 
 也可在项目根目录直接运行：
 
 ```bash
-python3.10 examples/py/ex_connect.py
+python3.10 04-示例/py/ex_connect.py
 ```
 
 ### Linux (ARM64)
 
 ```bash
-cd examples/py
+cd 04-示例/py
 python3.10 ex_connect.py
 ```
 
-ARM64 示例自动选择 `lib/linux/arm64/python/` 下的绑定文件，用法与 x86 一致。
+ARM64 示例自动选择 `02-库文件/linux-arm64/python/` 下的绑定文件，用法与 x86 一致。
 
 ### Windows
 
 ```powershell
-cd examples\py
+cd 04-示例\py
 py -3.10 ex_connect.py
 ```
 
 项目根目录运行：
 
 ```powershell
-py -3.10 examples\py\ex_connect.py
+py -3.10 04-示例\py\ex_connect.py
 ```
 
 所有示例支持通过命令行参数指定控制器 IP（默认 `192.168.1.13`）：
